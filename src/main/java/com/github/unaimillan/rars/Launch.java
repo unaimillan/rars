@@ -11,6 +11,8 @@ import com.github.unaimillan.rars.util.Binary;
 import com.github.unaimillan.rars.util.FilenameFinder;
 import com.github.unaimillan.rars.util.MemoryDump;
 import com.github.unaimillan.rars.venus.VenusUI;
+import com.github.unaimillan.rars.venus.theme.RarsTheme;
+import com.github.unaimillan.rars.venus.theme.ThemeManager;
 
 import javax.swing.*;
 import java.io.File;
@@ -228,12 +230,11 @@ public class Launch {
     // launching the GUI-fronted integrated development environment.
 
     private void launchIDE() {
-        // System.setProperty("apple.laf.useScreenMenuBar", "true"); // Puts RARS menu on Mac OS menu bar
+        ThemeManager.configureEarlySystemProperties(Globals.getSettings());
         SwingUtilities.invokeLater(
                 new Runnable() {
                     public void run() {
-                        //Turn off metal's use of bold fonts
-                        //UIManager.put("swing.boldMetal", Boolean.FALSE);
+                        ThemeManager.installTheme(RarsTheme.fromId(Globals.getSettings().getTheme()));
                         new VenusUI("RARS " + Globals.version, filenameList);
                     }
                 });

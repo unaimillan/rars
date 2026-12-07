@@ -4,6 +4,7 @@ import com.github.unaimillan.rars.util.Binary;
 import com.github.unaimillan.rars.util.EditorFont;
 import com.github.unaimillan.rars.venus.editors.jeditsyntax.SyntaxStyle;
 import com.github.unaimillan.rars.venus.editors.jeditsyntax.SyntaxUtilities;
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
 
 import javax.swing.*;
 import java.awt.*;
@@ -210,8 +211,24 @@ public class Settings extends Observable {
      * Number of letters to be matched by editor's instruction guide before popup generated (if popup enabled)
      */
     public static final int EDITOR_POPUP_PREFIX_LENGTH = 6;
+    /**
+     * Identifier of selected UI theme ({@link com.github.unaimillan.rars.venus.theme.RarsTheme})
+     */
+    public static final int THEME = 7;
+    /**
+     * Optional FlatLaf UI scale override (e.g. "auto", "125%", "150%", "200%")
+     */
+    public static final int UI_SCALE = 8;
+    /**
+     * Preferred editor backend ("rsyntax", "jedit", or "generic")
+     */
+    public static final int EDITOR_TYPE = 9;
     // Match the above by position.
-    private static final String[] stringSettingsKeys = {"ExceptionHandler", "TextColumnOrder", "LabelSortState", "MemoryConfiguration", "CaretBlinkRate", "EditorTabSize", "EditorPopupPrefixLength"};
+    private static final String[] stringSettingsKeys = {
+            "ExceptionHandler", "TextColumnOrder", "LabelSortState", "MemoryConfiguration",
+            "CaretBlinkRate", "EditorTabSize", "EditorPopupPrefixLength",
+            "Theme", "UIScale", "EditorType"
+    };
 
     /**
      * Last resort default values for String settings;
@@ -219,7 +236,10 @@ public class Settings extends Observable {
      * If you wish to change, do so before instantiating the Settings object.
      * Must match key by list position.
      */
-    private static final String[] defaultStringSettingsValues = {"", "0 1 2 3 4", "0", "", "500", "8", "2"};
+    private static final String[] defaultStringSettingsValues = {
+            "", "0 1 2 3 4", "0", "", "500", "8", "2",
+            "SYSTEM", "auto", "rsyntax"
+    };
 
 
     // FONT SETTINGS.  Each array position has associated name.
@@ -277,8 +297,9 @@ public class Settings extends Observable {
     // Changed default font family from "Courier New" to "Monospaced" after receiving reports that Mac were not
     // correctly rendering the left parenthesis character in the editor or text segment display.
     // See http://www.mirthcorp.com/community/issues/browse/MIRTH-1921?page=com.atlassian.jira.plugin.system.issuetabpanels:all-tabpanel
-    private static final String[] defaultFontFamilySettingsValues = {"Monospaced", "Monospaced", "Monospaced",
-            "Monospaced", "Monospaced", "Monospaced", "Monospaced"
+    private static final String[] defaultFontFamilySettingsValues = {
+            "JetBrains Mono", "JetBrains Mono", "JetBrains Mono",
+            "JetBrains Mono", "JetBrains Mono", "JetBrains Mono", "JetBrains Mono"
     };
     private static final String[] defaultFontStyleSettingsValues = {"Plain", "Plain", "Plain", "Plain",
             "Plain", "Plain", "Plain"
@@ -714,6 +735,27 @@ public class Settings extends Observable {
     }
 
     /**
+     * Returns the configured UI theme identifier.
+     */
+    public String getTheme() {
+        return stringSettingsValues[THEME];
+    }
+
+    /**
+     * Returns the configured UI scale setting ("auto" or a FlatLaf scale factor).
+     */
+    public String getUIScale() {
+        return stringSettingsValues[UI_SCALE];
+    }
+
+    /**
+     * Returns the configured editor engine ("rsyntax", "jedit", or "generic").
+     */
+    public String getEditorType() {
+        return stringSettingsValues[EDITOR_TYPE];
+    }
+
+    /**
      * Get Color object for specified settings key.
      * Returns null if key is not found or its value is not a valid color encoding.
      *
@@ -925,6 +967,39 @@ public class Settings extends Observable {
         setStringSetting(LABEL_SORT_STATE, state);
     }
 
+    /**
+     * Persists the selected UI theme identifier.
+     */
+    public void setTheme(String themeId) {
+        setStringSetting(THEME, themeId);
+    }
+
+    /**
+     * Persists the UI scale override ("auto" or a FlatLaf scale factor) and notifies observers.
+     */
+    public void setUIScale(String uiScale) {
+        setStringSetting(UI_SCALE, uiScale);
+        setChanged();
+        notifyObservers();
+    }
+
+    /**
+     * Persists the selected editor engine ("rsyntax", "jedit", or "generic") and notifies observers.
+     */
+    public void setEditorType(String editorType) {
+        setStringSetting(EDITOR_TYPE, editorType);
+        setChanged();
+        notifyObservers();
+    }
+
+    /**
+     * Notifies observers after a live Look and Feel change.
+     */
+    public void notifyThemeChanged() {
+        setChanged();
+        notifyObservers();
+    }
+
 
     /**
      * Set Color object for specified settings key.  Has no effect if key is invalid.
@@ -1016,8 +1091,16 @@ public class Settings extends Observable {
         }
 
         public Color getColor() {
+            LookAndFeel laf = UIManager.getLookAndFeel();
+            Color color = (laf != null) ? laf.getDefaults().getColor(key) : null;
+            if (color == null) {
+                color = UIManager.getColor(key);
+            }
+            if (color == null) {
+                return null;
+            }
             // Deep copy, because using the color directly in UI caused problems
-            return new Color(UIManager.getLookAndFeel().getDefaults().getColor(key).getRGB());
+            return new Color(color.getRGB());
         }
     }
 
@@ -1071,14 +1154,14 @@ public class Settings extends Observable {
 
     private void initSystemProviders() {
         systemColors = new SystemColorProvider[colorSettingsKeys.length];
-        systemColors[EDITOR_BACKGROUND] = new LookAndFeelColor("TextArea.background");
-        systemColors[EDITOR_FOREGROUND] = new LookAndFeelColor("TextArea.foreground");
-        systemColors[EDITOR_SELECTION_COLOR] = new LookAndFeelColor("TextArea.selectionBackground");
-        systemColors[EDITOR_CARET_COLOR] = new LookAndFeelColor("TextArea.caretForeground");
-        // Mixes based on the system-color of the background and selection-color
-        systemColors[EDITOR_LINE_HIGHLIGHT] = new ColorProviderMix(systemColors[EDITOR_SELECTION_COLOR], systemColors[EDITOR_BACKGROUND], 0.2f);
-        // Mixes based on the set color of the background and selection-color
-        // systemColors[EDITOR_LINE_HIGHLIGHT] = new ColorSettingMix(EDITOR_SELECTION_COLOR, EDITOR_BACKGROUND, 0.2f);
+        for (int i = 0; i < colorSettingsKeys.length; i++) {
+            final int pos = i;
+            systemColors[i] = new SystemColorProvider() {
+                public Color getColor() {
+                    return ThemeColors.getSettingsSystemColor(pos);
+                }
+            };
+        }
     }
 
     // Used by all the boolean setting "setter" methods.

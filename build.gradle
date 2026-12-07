@@ -14,6 +14,12 @@ repositories {
 
 dependencies {
     implementation 'com.github.rars-reborn:JSoftFloat:0.2.1'
+    implementation 'com.formdev:flatlaf:3.7'
+    implementation 'com.formdev:flatlaf-extras:3.7'
+    implementation 'com.formdev:flatlaf-intellij-themes:3.7'
+    implementation 'com.formdev:flatlaf-fonts-jetbrains-mono:2.304'
+    implementation 'com.github.weisj:jsvg:2.2.0'
+    implementation 'com.fifesoft:rsyntaxtextarea:3.6.3'
     signature 'org.codehaus.mojo.signature:java18:1.0@signature'
 
     testImplementation platform('org.junit:junit-bom:5.10.1')
@@ -62,7 +68,35 @@ jar {
     manifest {
         attributes(
                 'Main-Class': 'com.github.unaimillan.rars.Launch',
+                'Multi-Release': 'true',
         )
+    }
+}
+
+shadowJar {
+    mergeServiceFiles()
+    manifest {
+        attributes(
+                'Main-Class': 'com.github.unaimillan.rars.Launch',
+                'Multi-Release': 'true',
+        )
+    }
+}
+
+tasks.register('verifyShadowJarSize') {
+    description = 'Verifies the shadow JAR size does not exceed 10 MB.'
+    group = 'verification'
+    dependsOn tasks.named('shadowJar')
+
+    doLast {
+        def fatJar = tasks.named('shadowJar').get().archiveFile.get().asFile
+        long maxBytes = 10L * 1024L * 1024L
+        long sizeBytes = fatJar.length()
+        double sizeMb = sizeBytes / (1024.0 * 1024.0)
+        logger.lifecycle(String.format("Shadow JAR size: %.2f MB (%d bytes)", sizeMb, sizeBytes))
+        if (sizeBytes > maxBytes) {
+            throw new GradleException(String.format("Shadow JAR %s exceeds 10 MB limit: %.2f MB", fatJar.name, sizeMb))
+        }
     }
 }
 
@@ -163,6 +197,7 @@ tasks.register('preReleaseCheck') {
             tasks.named('check'),
             tasks.named('preReleaseTest'),
             tasks.named('shadowJar'),
+            tasks.named('verifyShadowJarSize'),
             tasks.named('verifyShadowJarJava8Bytecode'),
             tasks.named('e2eShadowJarJava8'),
             tasks.named('testJava8'),

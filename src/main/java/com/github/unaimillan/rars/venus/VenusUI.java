@@ -1,5 +1,7 @@
 package com.github.unaimillan.rars.venus;
 
+import com.formdev.flatlaf.extras.FlatDesktop;
+import com.formdev.flatlaf.util.SystemInfo;
 import com.github.unaimillan.rars.Globals;
 import com.github.unaimillan.rars.Settings;
 import com.github.unaimillan.rars.riscv.InstructionSet;
@@ -11,6 +13,8 @@ import com.github.unaimillan.rars.venus.registers.RegistersPane;
 import com.github.unaimillan.rars.venus.registers.RegistersWindow;
 import com.github.unaimillan.rars.venus.run.*;
 import com.github.unaimillan.rars.venus.settings.*;
+import com.github.unaimillan.rars.venus.theme.RarsTheme;
+import com.github.unaimillan.rars.venus.theme.ThemeManager;
 
 import javax.swing.*;
 import java.awt.*;
@@ -197,6 +201,7 @@ public class VenusUI extends JFrame {
 
         // due to dependencies, do not set up menu/toolbar until now.
         this.createActionObjects();
+        this.configureMacDesktop();
         menu = this.setUpMenuBar();
         this.setJMenuBar(menu);
 
@@ -557,8 +562,10 @@ public class VenusUI extends JFrame {
         if (DumpFormatLoader.getDumpFormats().size() > 0) {
             file.add(fileDumpMemory);
         }
-        file.addSeparator();
-        file.add(fileExit);
+        if (!(SystemInfo.isMacOS && FlatDesktop.isSupported(FlatDesktop.Action.APP_QUIT_HANDLER))) {
+            file.addSeparator();
+            file.add(fileExit);
+        }
 
         editUndo = new JMenuItem(editUndoAction);
         editUndo.setIcon(loadIcon("Undo16.png"));//"Undo16.gif"));
@@ -668,6 +675,8 @@ public class VenusUI extends JFrame {
         settings.add(settingsSelfModifyingCode);
         settings.add(settingsRV64);
         settings.addSeparator();
+        settings.add(buildThemeMenu());
+        settings.addSeparator();
         settings.add(settingsEditor);
         settings.add(settingsHighlighting);
         settings.add(settingsExceptionHandler);
@@ -678,8 +687,10 @@ public class VenusUI extends JFrame {
         helpAbout = new JMenuItem(helpAboutAction);
         helpAbout.setIcon(loadIcon("MyBlank16.gif"));
         help.add(helpHelp);
-        help.addSeparator();
-        help.add(helpAbout);
+        if (!(SystemInfo.isMacOS && FlatDesktop.isSupported(FlatDesktop.Action.APP_ABOUT))) {
+            help.addSeparator();
+            help.add(helpAbout);
+        }
 
         menuBar.add(file);
         menuBar.add(edit);
@@ -1196,6 +1207,51 @@ public class VenusUI extends JFrame {
         EditPane editPane = getMainPane().getEditPane();
         editUndoAction.setEnabled(editPane != null && editPane.getUndoManager().canUndo());
         editRedoAction.setEnabled(editPane != null && editPane.getUndoManager().canRedo());
+    }
+
+    private JMenu buildThemeMenu() {
+        JMenu themeMenu = new JMenu("Theme");
+        ButtonGroup group = new ButtonGroup();
+        RarsTheme current = RarsTheme.fromId(Globals.getSettings().getTheme());
+        for (final RarsTheme theme : RarsTheme.values()) {
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(theme.getDisplayName(), theme == current);
+            item.addActionListener(new java.awt.event.ActionListener() {
+                public void actionPerformed(ActionEvent e) {
+                    ThemeManager.switchThemeLive(theme);
+                }
+            });
+            group.add(item);
+            themeMenu.add(item);
+        }
+        return themeMenu;
+    }
+
+    private void configureMacDesktop() {
+        if (FlatDesktop.isSupported(FlatDesktop.Action.APP_ABOUT)) {
+            FlatDesktop.setAboutHandler(new Runnable() {
+                public void run() {
+                    helpAboutAction.actionPerformed(new ActionEvent(mainUI, ActionEvent.ACTION_PERFORMED, "About"));
+                }
+            });
+        }
+        if (FlatDesktop.isSupported(FlatDesktop.Action.APP_PREFERENCES)) {
+            FlatDesktop.setPreferencesHandler(new Runnable() {
+                public void run() {
+                    settingsEditorAction.actionPerformed(new ActionEvent(mainUI, ActionEvent.ACTION_PERFORMED, "Preferences"));
+                }
+            });
+        }
+        if (FlatDesktop.isSupported(FlatDesktop.Action.APP_QUIT_HANDLER)) {
+            FlatDesktop.setQuitHandler(new java.util.function.Consumer<FlatDesktop.QuitResponse>() {
+                public void accept(FlatDesktop.QuitResponse response) {
+                    if (editor.closeAll()) {
+                        response.performQuit();
+                    } else {
+                        response.cancelQuit();
+                    }
+                }
+            });
+        }
     }
 
     private ImageIcon loadIcon(String name) {
