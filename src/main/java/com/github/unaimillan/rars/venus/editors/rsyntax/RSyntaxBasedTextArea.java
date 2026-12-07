@@ -30,6 +30,8 @@ import javax.swing.AbstractAction;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.KeyStroke;
+import javax.swing.MenuElement;
+import javax.swing.MenuSelectionManager;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.event.CaretEvent;
@@ -85,6 +87,8 @@ public class RSyntaxBasedTextArea implements TextEditingArea, CaretListener {
     private final RTextScrollPane scrollPane;
     private final RUndoManager undoManager;
     private JPopupMenu popupMenu;
+    private boolean popupCompletable;
+    private int popupSelectedIndex = -1;
     private int baseFontSize;
 
     public RSyntaxBasedTextArea(EditPane editPane) {
@@ -612,19 +616,7 @@ public class RSyntaxBasedTextArea implements TextEditingArea, CaretListener {
         textArea.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                if (popupMenu != null && popupMenu.isVisible()) {
-                    int code = e.getKeyCode();
-                    if (code == KeyEvent.VK_UP || code == KeyEvent.VK_DOWN
-                            || code == KeyEvent.VK_ENTER || code == KeyEvent.VK_TAB || code == KeyEvent.VK_ESCAPE) {
-                        if (code == KeyEvent.VK_ESCAPE) {
-                            popupMenu.setVisible(false);
-                        } else {
-                            popupMenu.dispatchEvent(new KeyEvent(
-                                    popupMenu, e.getID(), e.getWhen(), e.getModifiers(), code, e.getKeyChar(), e.getKeyLocation()));
-                        }
-                        e.consume();
-                    }
-                }
+                handlePopupKeyPressed(e, popupMenu != null && popupMenu.isVisible());
             }
 
             @Override
@@ -635,6 +627,7 @@ public class RSyntaxBasedTextArea implements TextEditingArea, CaretListener {
                 int code = e.getKeyCode();
                 if (code == KeyEvent.VK_UP || code == KeyEvent.VK_DOWN
                         || code == KeyEvent.VK_LEFT || code == KeyEvent.VK_RIGHT
+                        || code == KeyEvent.VK_ENTER
                         || code == KeyEvent.VK_ESCAPE || code == KeyEvent.VK_SHIFT
                         || code == KeyEvent.VK_CONTROL || code == KeyEvent.VK_ALT || code == KeyEvent.VK_META) {
                     return;
@@ -651,6 +644,76 @@ public class RSyntaxBasedTextArea implements TextEditingArea, CaretListener {
                 }
             }
         });
+    }
+
+    boolean handlePopupKeyPressed(KeyEvent e, boolean popupVisible) {
+        if (!popupVisible || popupMenu == null) {
+            return false;
+        }
+        int code = e.getKeyCode();
+        if (code == KeyEvent.VK_ESCAPE) {
+            hidePopup();
+            e.consume();
+            return true;
+        }
+        if (code == KeyEvent.VK_UP || code == KeyEvent.VK_DOWN) {
+            if (!popupCompletable || popupMenu.getComponentCount() == 0) {
+                hidePopup();
+                return false;
+            }
+            int count = popupMenu.getComponentCount();
+            if (popupSelectedIndex < 0) {
+                popupSelectedIndex = (code == KeyEvent.VK_DOWN) ? 0 : count - 1;
+            } else {
+                popupSelectedIndex = (code == KeyEvent.VK_DOWN)
+                        ? (popupSelectedIndex + 1) % count
+                        : (popupSelectedIndex - 1 + count) % count;
+            }
+            if (popupMenu.isVisible()) {
+                final int targetIndex = popupSelectedIndex;
+                SwingUtilities.invokeLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (popupMenu != null && popupMenu.isVisible()
+                                && targetIndex >= 0 && targetIndex < popupMenu.getComponentCount()) {
+                            MenuSelectionManager.defaultManager().setSelectedPath(
+                                    new MenuElement[]{popupMenu, (MenuElement) popupMenu.getComponent(targetIndex)});
+                        }
+                    }
+                });
+            }
+            e.consume();
+            return true;
+        }
+        if (code == KeyEvent.VK_ENTER || code == KeyEvent.VK_TAB) {
+            JMenuItem selectedItem = null;
+            if (popupCompletable) {
+                if (popupSelectedIndex >= 0 && popupSelectedIndex < popupMenu.getComponentCount()) {
+                    Component comp = popupMenu.getComponent(popupSelectedIndex);
+                    if (comp instanceof JMenuItem) {
+                        selectedItem = (JMenuItem) comp;
+                    }
+                }
+                if (selectedItem == null) {
+                    MenuElement[] path = MenuSelectionManager.defaultManager().getSelectedPath();
+                    if (path.length > 0 && path[path.length - 1] instanceof JMenuItem) {
+                        JMenuItem pathItem = (JMenuItem) path[path.length - 1];
+                        if (pathItem.getParent() == popupMenu) {
+                            selectedItem = pathItem;
+                        }
+                    }
+                }
+            }
+            if (selectedItem != null && selectedItem.isEnabled() && selectedItem.getActionListeners().length > 0) {
+                selectedItem.getActionListeners()[0].actionPerformed(new ActionEvent(
+                        selectedItem, ActionEvent.ACTION_PERFORMED, code == KeyEvent.VK_TAB ? "\t" : " "));
+                e.consume();
+                return true;
+            }
+            hidePopup();
+            return false;
+        }
+        return false;
     }
 
     private void updateInstructionPopup() {
@@ -676,30 +739,7 @@ public class RSyntaxBasedTextArea implements TextEditingArea, CaretListener {
             if (caretRect == null) {
                 return;
             }
-            if (popupMenu == null) {
-                popupMenu = new JPopupMenu();
-            }
-            popupMenu.removeAll();
-            int maxLen = PopupHelpItem.maxExampleLength(matches);
-            for (final PopupHelpItem item : matches) {
-                String label = "<html><tt>" + item.getExamplePaddedToLength(maxLen + 2).replace(" ", "&nbsp;")
-                        + "</tt>" + item.getDescription() + "</html>";
-                JMenuItem menuItem = new JMenuItem(label);
-                if (!item.getExact()) {
-                    menuItem.addActionListener(new ActionListener() {
-                        @Override
-                        public void actionPerformed(ActionEvent e) {
-                            String prefix = item.getTokenText();
-                            String full = item.getExample();
-                            if (full.length() >= prefix.length()) {
-                                textArea.replaceSelection(full.substring(prefix.length()) + " ");
-                            }
-                            hidePopup();
-                        }
-                    });
-                }
-                popupMenu.add(menuItem);
-            }
+            populatePopupMenu(matches);
             popupMenu.show(textArea, caretRect.x, caretRect.y + caretRect.height);
             textArea.requestFocusInWindow();
         } catch (BadLocationException ignored) {
@@ -707,10 +747,43 @@ public class RSyntaxBasedTextArea implements TextEditingArea, CaretListener {
         }
     }
 
+    void populatePopupMenu(ArrayList<PopupHelpItem> matches) {
+        if (popupMenu == null) {
+            popupMenu = new JPopupMenu();
+        }
+        popupMenu.removeAll();
+        popupSelectedIndex = -1;
+        popupCompletable = false;
+        int maxLen = PopupHelpItem.maxExampleLength(matches);
+        for (final PopupHelpItem item : matches) {
+            String label = "<html><tt>" + item.getExamplePaddedToLength(maxLen + 2).replace(" ", "&nbsp;")
+                    + "</tt>" + item.getDescription() + "</html>";
+            JMenuItem menuItem = new JMenuItem(label);
+            if (!item.getExact()) {
+                popupCompletable = true;
+                menuItem.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        String prefix = item.getTokenText();
+                        String full = item.getExample();
+                        String suffix = "\t".equals(e.getActionCommand()) ? "\t" : " ";
+                        if (full.length() >= prefix.length()) {
+                            textArea.replaceSelection(full.substring(prefix.length()) + suffix);
+                        }
+                        hidePopup();
+                    }
+                });
+            }
+            popupMenu.add(menuItem);
+        }
+    }
+
     private void hidePopup() {
         if (popupMenu != null && popupMenu.isVisible()) {
             popupMenu.setVisible(false);
         }
+        popupSelectedIndex = -1;
+        popupCompletable = false;
     }
 
     private ArrayList<PopupHelpItem> getExactMatchHelp(org.fife.ui.rsyntaxtextarea.Token tok) {
