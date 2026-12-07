@@ -5,6 +5,7 @@ import com.github.unaimillan.rars.Settings;
 import com.github.unaimillan.rars.venus.editors.TextEditingArea;
 import com.github.unaimillan.rars.venus.editors.generic.GenericTextArea;
 import com.github.unaimillan.rars.venus.editors.jeditsyntax.JEditBasedTextArea;
+import com.github.unaimillan.rars.venus.editors.rsyntax.RSyntaxBasedTextArea;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -85,10 +86,14 @@ public class EditPane extends JPanel implements Observer {
         this.fileStatus = new FileStatus();
         lineNumbers = new JLabel();
 
-        if (Globals.getSettings().getBooleanSetting(Settings.Bool.GENERIC_TEXT_EDITOR)) {
+        String editorType = Globals.getSettings().getEditorType();
+        if (Globals.getSettings().getBooleanSetting(Settings.Bool.GENERIC_TEXT_EDITOR)
+                || "generic".equalsIgnoreCase(editorType)) {
             this.sourceCode = new GenericTextArea(this, lineNumbers);
-        } else {
+        } else if ("jedit".equalsIgnoreCase(editorType)) {
             this.sourceCode = new JEditBasedTextArea(this, lineNumbers);
+        } else {
+            this.sourceCode = new RSyntaxBasedTextArea(this);
         }
         // sourceCode is responsible for its own scrolling
         this.add(this.sourceCode.getOuterComponent(), BorderLayout.CENTER);
@@ -104,7 +109,7 @@ public class EditPane extends JPanel implements Observer {
                         if (FileStatus.get() == FileStatus.OPENING) {
                             setFileStatus(FileStatus.NOT_EDITED);
                             FileStatus.set(FileStatus.NOT_EDITED);
-                            if (showingLineNumbers()) {
+                            if (showingLineNumbers() && !(sourceCode instanceof RSyntaxBasedTextArea)) {
                                 lineNumbers.setText(getLineNumbersList(sourceCode.getDocument()));
                             }
                             return;
@@ -135,7 +140,7 @@ public class EditPane extends JPanel implements Observer {
 
                         Globals.getGui().getMainPane().getExecutePane().clearPane(); // DPS 9-Aug-2011
 
-                        if (showingLineNumbers()) {
+                        if (showingLineNumbers() && !(sourceCode instanceof RSyntaxBasedTextArea)) {
                             lineNumbers.setText(getLineNumbersList(sourceCode.getDocument()));
                         }
                     }
@@ -166,7 +171,9 @@ public class EditPane extends JPanel implements Observer {
         showLineNumbers.addItemListener(
                 new ItemListener() {
                     public void itemStateChanged(ItemEvent e) {
-                        if (showLineNumbers.isSelected()) {
+                        if (sourceCode instanceof RSyntaxBasedTextArea) {
+                            ((RSyntaxBasedTextArea) sourceCode).setLineNumbersEnabled(showLineNumbers.isSelected());
+                        } else if (showLineNumbers.isSelected()) {
                             lineNumbers.setText(getLineNumbersList(sourceCode.getDocument()));
                             lineNumbers.setVisible(true);
                         } else {
@@ -473,9 +480,10 @@ public class EditPane extends JPanel implements Observer {
      */
     public Point convertStreamPositionToLineColumn(int position) {
         String textStream = sourceCode.getText();
+        int limit = Math.min(position, textStream.length());
         int line = 1;
         int column = 1;
-        for (int i = 0; i < position; i++) {
+        for (int i = 0; i < limit; i++) {
             if (textStream.charAt(i) == newline) {
                 line++;
                 column = 1;
@@ -619,8 +627,10 @@ public class EditPane extends JPanel implements Observer {
         // in the editor form a separate column from the source code and if the
         // pixel height is not the same then the numbers will not line up with
         // the source lines.
-        lineNumbers.setFont(getLineNumberFont(sourceCode.getFont()));
-        lineNumbers.revalidate();
+        if (!(sourceCode instanceof RSyntaxBasedTextArea)) {
+            lineNumbers.setFont(getLineNumberFont(sourceCode.getFont()));
+            lineNumbers.revalidate();
+        }
     }
 
 

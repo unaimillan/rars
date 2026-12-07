@@ -7,6 +7,7 @@ import com.github.unaimillan.rars.venus.GuiAction;
 import com.github.unaimillan.rars.venus.editors.jeditsyntax.SyntaxStyle;
 import com.github.unaimillan.rars.venus.editors.jeditsyntax.SyntaxUtilities;
 import com.github.unaimillan.rars.venus.editors.jeditsyntax.tokenmarker.RISCVTokenMarker;
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
 import com.github.unaimillan.rars.venus.util.AbstractFontSettingDialog;
 
 import javax.swing.*;
@@ -113,7 +114,8 @@ public class SettingsEditorAction extends GuiAction {
 
         private JSlider tabSizeSelector;
         private JSpinner tabSizeSpinSelector, blinkRateSpinSelector, popupPrefixLengthSpinSelector;
-        private JCheckBox lineHighlightCheck, genericEditorCheck, autoIndentCheck;
+        private JCheckBox lineHighlightCheck, autoIndentCheck;
+        private JComboBox<String> editorEngineSelector;
         private ColorChangerPanel bgChanger, fgChanger, lhChanger, textSelChanger, caretChanger;
         private Caret blinkCaret;
         private JTextField blinkSample;
@@ -124,11 +126,12 @@ public class SettingsEditorAction extends GuiAction {
         private boolean syntaxStylesAction = false;
 
         private int initialEditorTabSize, initialCaretBlinkRate, initialPopupGuidance;
-        private boolean initialLineHighlighting, initialGenericTextEditor, initialAutoIndent;
+        private boolean initialLineHighlighting, initialAutoIndent;
+        private String initialEditorType;
 
         public EditorFontDialog(Frame owner, String title, boolean modality, Font font) {
             super(owner, title, modality, font);
-            if (Globals.getSettings().getBooleanSetting(Settings.Bool.GENERIC_TEXT_EDITOR)) {
+            if ("generic".equalsIgnoreCase(initialEditorType)) {
                 syntaxStylePanel.setVisible(false);
                 otherSettingsPanel.setVisible(false);
             }
@@ -191,19 +194,28 @@ public class SettingsEditorAction extends GuiAction {
                             reset();
                         }
                     });
-            initialGenericTextEditor = Globals.getSettings().getBooleanSetting(Settings.Bool.GENERIC_TEXT_EDITOR);
-            genericEditorCheck = new JCheckBox("Use Generic Editor", initialGenericTextEditor);
-            genericEditorCheck.setToolTipText(GENERIC_TOOL_TIP_TEXT);
-            genericEditorCheck.addItemListener(
-                    new ItemListener() {
-                        public void itemStateChanged(ItemEvent e) {
-                            if (e.getStateChange() == ItemEvent.SELECTED) {
-                                syntaxStylePanel.setVisible(false);
-                                otherSettingsPanel.setVisible(false);
-                            } else {
-                                syntaxStylePanel.setVisible(true);
-                                otherSettingsPanel.setVisible(true);
-                            }
+            initialEditorType = Globals.getSettings().getBooleanSetting(Settings.Bool.GENERIC_TEXT_EDITOR)
+                    ? "generic"
+                    : Globals.getSettings().getEditorType();
+            editorEngineSelector = new JComboBox<>(new String[]{
+                    "RSyntaxTextArea (Default)",
+                    "JEdit (Legacy)",
+                    "Generic (Plain)"
+            });
+            editorEngineSelector.setToolTipText("Select editor component (applies to newly opened tabs)");
+            if ("generic".equalsIgnoreCase(initialEditorType)) {
+                editorEngineSelector.setSelectedIndex(2);
+            } else if ("jedit".equalsIgnoreCase(initialEditorType)) {
+                editorEngineSelector.setSelectedIndex(1);
+            } else {
+                editorEngineSelector.setSelectedIndex(0);
+            }
+            editorEngineSelector.addActionListener(
+                    new ActionListener() {
+                        public void actionPerformed(ActionEvent e) {
+                            boolean isGeneric = editorEngineSelector.getSelectedIndex() == 2;
+                            syntaxStylePanel.setVisible(!isGeneric);
+                            otherSettingsPanel.setVisible(!isGeneric);
                         }
                     });
 
@@ -216,7 +228,8 @@ public class SettingsEditorAction extends GuiAction {
             controlPanel.add(Box.createHorizontalGlue());
             controlPanel.add(resetButton);
             controlPanel.add(Box.createHorizontalGlue());
-            controlPanel.add(genericEditorCheck);
+            controlPanel.add(new JLabel("Editor:"));
+            controlPanel.add(editorEngineSelector);
             controlPanel.add(Box.createHorizontalGlue());
             return controlPanel;
         }
@@ -224,7 +237,10 @@ public class SettingsEditorAction extends GuiAction {
         // User has clicked "Apply" or "Apply and Close" button.  Required method, is
         // abstract in superclass.
         protected void apply(Font font) {
-            Globals.getSettings().setBooleanSetting(Settings.Bool.GENERIC_TEXT_EDITOR, genericEditorCheck.isSelected());
+            int engineIdx = editorEngineSelector.getSelectedIndex();
+            String selectedType = (engineIdx == 2) ? "generic" : (engineIdx == 1 ? "jedit" : "rsyntax");
+            Globals.getSettings().setEditorType(selectedType);
+            Globals.getSettings().setBooleanSetting(Settings.Bool.GENERIC_TEXT_EDITOR, engineIdx == 2);
             Globals.getSettings().setBooleanSetting(Settings.Bool.EDITOR_CURRENT_LINE_HIGHLIGHTING, lineHighlightCheck.isSelected());
             Globals.getSettings().setBooleanSetting(Settings.Bool.AUTO_INDENT, autoIndentCheck.isSelected());
             Globals.getSettings().setCaretBlinkRate((Integer) blinkRateSpinSelector.getValue());
@@ -263,7 +279,13 @@ public class SettingsEditorAction extends GuiAction {
             initializeSyntaxStyleChangeables();
             resetOtherSettings();
             syntaxStylesAction = true;
-            genericEditorCheck.setSelected(initialGenericTextEditor);
+            if ("generic".equalsIgnoreCase(initialEditorType)) {
+                editorEngineSelector.setSelectedIndex(2);
+            } else if ("jedit".equalsIgnoreCase(initialEditorType)) {
+                editorEngineSelector.setSelectedIndex(1);
+            } else {
+                editorEngineSelector.setSelectedIndex(0);
+            }
         }
 
         // Perform reset on miscellaneous editor settings
@@ -441,9 +463,9 @@ public class SettingsEditorAction extends GuiAction {
                     samples[count] = new JLabel();
                     samples[count].setOpaque(true);
                     samples[count].setHorizontalAlignment(SwingConstants.CENTER);
-                    samples[count].setBorder(BorderFactory.createLineBorder(Color.black));
+                    samples[count].setBorder(BorderFactory.createLineBorder(ThemeColors.getBorderColor()));
                     samples[count].setText(sampleText[i]);
-                    samples[count].setBackground(Color.WHITE);
+                    samples[count].setBackground(ThemeColors.getSettingsSystemColor(Settings.EDITOR_BACKGROUND));
                     samples[count].setToolTipText(SAMPLE_TOOL_TIP_TEXT);
                     foregroundButtons[count] = new ColorSelectButton(); // defined in SettingsHighlightingAction
                     foregroundButtons[count].addActionListener(new ForegroundChanger(count));
