@@ -150,7 +150,7 @@ public class EditPane extends JPanel implements Observer {
                     }
 
                     public void changedUpdate(DocumentEvent evt) {
-                        this.insertUpdate(evt);
+                        // Attribute/syntax highlight updates are not text edits.
                     }
                 });
 

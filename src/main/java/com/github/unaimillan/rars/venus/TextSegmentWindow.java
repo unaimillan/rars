@@ -9,6 +9,7 @@ import com.github.unaimillan.rars.simulator.Simulator;
 import com.github.unaimillan.rars.simulator.SimulatorNotice;
 import com.github.unaimillan.rars.util.Binary;
 import com.github.unaimillan.rars.util.EditorFont;
+import com.github.unaimillan.rars.venus.theme.IconLoader;
 import com.github.unaimillan.rars.venus.theme.ThemeManager;
 
 import javax.swing.*;
@@ -95,6 +96,7 @@ public class TextSegmentWindow extends JInternalFrame implements Observer {
 
     public TextSegmentWindow() {
         super("Text Segment", true, false, true, true);
+        this.setFrameIcon(IconLoader.loadMenuIcon("text_segment"));
         Simulator.getInstance().addObserver(this);
         Globals.getSettings().addObserver(this);
         contentPane = this.getContentPane();

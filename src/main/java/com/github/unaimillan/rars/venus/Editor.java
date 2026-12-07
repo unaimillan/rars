@@ -180,7 +180,10 @@ public class Editor {
             String edited = (status == FileStatus.NEW_EDITED || status == FileStatus.EDITED) ? "*" : " ";
             String titleName = (status == FileStatus.NEW_EDITED || status == FileStatus.NEW_NOT_EDITED) ? name : path;
             mainUI.setTitle(titleName + edited + " - " + mainUIbaseTitle);
-            editTabbedPane.setTitleAt(editTabbedPane.getSelectedIndex(), name + edited);
+            int selectedIndex = editTabbedPane.getSelectedIndex();
+            if (selectedIndex >= 0) {
+                editTabbedPane.setTitleAt(selectedIndex, name + edited);
+            }
         }
     }
 

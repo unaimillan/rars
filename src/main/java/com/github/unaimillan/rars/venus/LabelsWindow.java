@@ -7,6 +7,7 @@ import com.github.unaimillan.rars.assembler.SymbolTable;
 import com.github.unaimillan.rars.riscv.hardware.Memory;
 import com.github.unaimillan.rars.util.Binary;
 import com.github.unaimillan.rars.venus.run.RunAssembleAction;
+import com.github.unaimillan.rars.venus.theme.IconLoader;
 
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
@@ -135,6 +136,7 @@ public class LabelsWindow extends JInternalFrame {
 
     public LabelsWindow() {
         super("Labels", true, false, true, true);
+        this.setFrameIcon(IconLoader.loadMenuIcon("labels"));
         try {
             sortState = Integer.parseInt(Globals.getSettings().getLabelSortState());
         } catch (NumberFormatException nfe) {

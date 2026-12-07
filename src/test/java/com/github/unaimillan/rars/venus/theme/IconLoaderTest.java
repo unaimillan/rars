@@ -16,7 +16,8 @@ class IconLoaderTest {
             "new", "open", "save", "save_as", "dump",
             "undo", "redo", "cut", "copy", "paste", "find",
             "assemble", "play", "step_forward", "step_back", "pause", "stop", "reset",
-            "help", "previous", "next"
+            "help", "previous", "next",
+            "text_segment", "data_segment", "labels"
     };
 
     @Test

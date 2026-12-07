@@ -96,6 +96,7 @@ public final class ThemeManager {
             } else {
                 UIManager.setLookAndFeel(RarsTheme.getClassicLookAndFeelClassName());
             }
+            UIManager.put("InternalFrame.icon", IconLoader.loadMenuIcon("text_segment"));
             activeTheme = resolved;
         } catch (Exception e) {
             e.printStackTrace();

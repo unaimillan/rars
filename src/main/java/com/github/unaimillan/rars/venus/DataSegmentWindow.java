@@ -111,6 +111,7 @@ public class DataSegmentWindow extends JInternalFrame implements Observer {
 
     public DataSegmentWindow(NumberDisplayBaseChooser[] choosers) {
         super("Data Segment", true, false, true, true);
+        this.setFrameIcon(IconLoader.loadMenuIcon("data_segment"));
 
         Simulator.getInstance().addObserver(this);
         settings = Globals.getSettings();
