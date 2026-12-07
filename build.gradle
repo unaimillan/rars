@@ -26,7 +26,23 @@ application {
 }
 
 test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags 'pre-release'
+    }
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
+}
+
+tasks.register('preReleaseTest', Test) {
+    description = 'Runs extensive tests tagged with @Tag("pre-release") on the build JDK.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'pre-release'
+    }
+    shouldRunAfter tasks.named('test')
     testLogging {
         events 'passed', 'skipped', 'failed'
     }
@@ -54,10 +70,53 @@ def java8Launcher = javaToolchains.launcherFor {
     languageVersion = JavaLanguageVersion.of(8)
 }
 
+tasks.register('verifyShadowJarJava8Bytecode') {
+    description = 'Verifies all classes in the shadow JAR target Java 8 (class major version <= 52).'
+    group = 'verification'
+    dependsOn tasks.named('shadowJar')
+
+    doLast {
+        def fatJar = tasks.named('shadowJar').get().archiveFile.get().asFile
+        int checkedCount = 0
+        List<String> incompatible = []
+        new java.util.zip.ZipFile(fatJar).withCloseable { zip ->
+            zip.entries().each { entry ->
+                String name = entry.name
+                if (!entry.directory &&
+                        name.endsWith('.class') &&
+                        name != 'module-info.class' &&
+                        !name.endsWith('/module-info.class') &&
+                        !name.startsWith('META-INF/versions/')) {
+                    zip.getInputStream(entry).withCloseable { is ->
+                        DataInputStream dis = new DataInputStream(is)
+                        int magic = dis.readInt()
+                        if (magic != (int) 0xCAFEBABE) {
+                            throw new GradleException("Invalid class file magic in ${name}: 0x${Integer.toHexString(magic)}")
+                        }
+                        dis.readUnsignedShort()
+                        int major = dis.readUnsignedShort()
+                        checkedCount++
+                        if (major > 52) {
+                            incompatible.add("${name} (major=${major})")
+                        }
+                    }
+                }
+            }
+        }
+        if (checkedCount == 0) {
+            throw new GradleException("No .class files found in ${fatJar.name}")
+        }
+        if (!incompatible.isEmpty()) {
+            throw new GradleException("Found non-Java-8 class files in ${fatJar.name}: ${incompatible.join(', ')}")
+        }
+        logger.lifecycle("Verified ${checkedCount} class files in ${fatJar.name} target Java 8 (major <= 52).")
+    }
+}
+
 tasks.register('e2eShadowJarJava8') {
     description = 'Runs end-to-end CLI checks against the shadow JAR on a Java 8 runtime.'
     group = 'verification'
-    dependsOn tasks.named('shadowJar')
+    dependsOn tasks.named('shadowJar'), tasks.named('verifyShadowJarJava8Bytecode')
 
     doLast {
         def launcher = java8Launcher.get()
@@ -91,7 +150,21 @@ tasks.register('testJava8', Test) {
     useJUnitPlatform()
     javaLauncher = java8Launcher
     dependsOn tasks.named('e2eShadowJarJava8')
+    shouldRunAfter tasks.named('preReleaseTest')
     testLogging {
         events 'passed', 'skipped', 'failed'
     }
+}
+
+tasks.register('preReleaseCheck') {
+    description = 'Runs all verification checks, @Tag("pre-release") tests, fat JAR build, Java 8 bytecode checks, and Java 8 runtime tests.'
+    group = 'verification'
+    dependsOn(
+            tasks.named('check'),
+            tasks.named('preReleaseTest'),
+            tasks.named('shadowJar'),
+            tasks.named('verifyShadowJarJava8Bytecode'),
+            tasks.named('e2eShadowJarJava8'),
+            tasks.named('testJava8'),
+    )
 }

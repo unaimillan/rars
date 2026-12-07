@@ -27,7 +27,8 @@ The latest stable release can be found [here](https://github.com/TheThirdOne/rar
 Alternatively, if you wish to build from source and/or modify the code, use the Gradle wrapper:
 - `./gradlew run` to launch RARS directly
 - `./gradlew shadowJar` to build the executable fat JAR in `build/libs/`
-- `./gradlew test` to run the test suite
+- `./gradlew check` to run the fast test suite and Java 8 API compatibility checks
+- `./gradlew preReleaseCheck` to run the full pre-release verification suite (including `@Tag("pre-release")` tests, fat JAR build, Java 8 bytecode verification, fat JAR E2E, and full JUnit suite on a Java 8 runtime)
 
 ## Screenshot
 
