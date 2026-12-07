@@ -1,5 +1,4 @@
-
-# TODO: make this run with self modifications 
+#selfmod
 .text 
 main:
 	la s0, toload
