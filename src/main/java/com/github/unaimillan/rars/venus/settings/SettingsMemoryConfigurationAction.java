@@ -7,6 +7,8 @@ import com.github.unaimillan.rars.simulator.Simulator;
 import com.github.unaimillan.rars.util.Binary;
 import com.github.unaimillan.rars.venus.FileStatus;
 import com.github.unaimillan.rars.venus.GuiAction;
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
+import com.github.unaimillan.rars.venus.theme.ThemeManager;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -120,7 +122,7 @@ public class SettingsMemoryConfigurationAction extends GuiAction {
                 choices.add(button);
                 chooserPanel.add(button);
             }
-            chooserPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(Color.BLACK)
+            chooserPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(ThemeColors.getBorderColor())
                     , "Configuration"));
             return chooserPanel;
         }
@@ -133,7 +135,7 @@ public class SettingsMemoryConfigurationAction extends GuiAction {
             int numItems = configurationItemNames.length;
             JPanel namesPanel = new JPanel(new GridLayout(numItems, 1));
             JPanel valuesPanel = new JPanel(new GridLayout(numItems, 1));
-            Font monospaced = new Font("Monospaced", Font.PLAIN, 12);
+            Font monospaced = ThemeManager.getScaledCodeFont(Font.PLAIN, 12);
             nameDisplay = new JLabel[numItems];
             //   for (int i=numItems-1; i >= 0; i--) {
             //      namesPanel.add(new JLabel(configurationItemNames[i]));

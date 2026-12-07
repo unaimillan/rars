@@ -1,6 +1,7 @@
 package com.github.unaimillan.rars.venus.util;
 
 import com.github.unaimillan.rars.util.EditorFont;
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -148,7 +149,7 @@ public abstract class AbstractFontSettingDialog extends JDialog {
         familyStyleComponents.add(fontStyleSelector);
 
         fontSample = new JLabel("Sample of this font", SwingConstants.CENTER);
-        fontSample.setBorder(new LineBorder(Color.BLACK));
+        fontSample.setBorder(new LineBorder(ThemeColors.getBorderColor()));
         fontSample.setFont(getFont());
         fontSample.setToolTipText("Dynamically updated font sample based on current settings");
         JPanel sizeComponents = new JPanel();

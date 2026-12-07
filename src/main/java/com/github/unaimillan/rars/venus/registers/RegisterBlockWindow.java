@@ -1,5 +1,6 @@
 package com.github.unaimillan.rars.venus.registers;
 
+import com.formdev.flatlaf.util.UIScale;
 import com.github.unaimillan.rars.Globals;
 import com.github.unaimillan.rars.Settings;
 import com.github.unaimillan.rars.riscv.hardware.AccessNotice;
@@ -11,6 +12,7 @@ import com.github.unaimillan.rars.util.Binary;
 import com.github.unaimillan.rars.venus.MonoRightCellRenderer;
 import com.github.unaimillan.rars.venus.NumberDisplayBaseChooser;
 import com.github.unaimillan.rars.venus.run.RunSpeedPanel;
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
 
 import javax.swing.*;
 import javax.swing.event.TableModelEvent;
@@ -82,15 +84,15 @@ public abstract class RegisterBlockWindow extends JPanel implements Observer {
                 new String[]{"Each register has a tool tip describing its usage convention", "Corresponding register number", valueTip}) {
         };
         updateRowHeight();
-        table.getColumnModel().getColumn(NAME_COLUMN).setPreferredWidth(50);
-        table.getColumnModel().getColumn(NUMBER_COLUMN).setPreferredWidth(25);
-        table.getColumnModel().getColumn(VALUE_COLUMN).setPreferredWidth(60);
+        table.getColumnModel().getColumn(NAME_COLUMN).setPreferredWidth(UIScale.scale(50));
+        table.getColumnModel().getColumn(NUMBER_COLUMN).setPreferredWidth(UIScale.scale(25));
+        table.getColumnModel().getColumn(VALUE_COLUMN).setPreferredWidth(UIScale.scale(60));
 
         // Display register values (String-ified) right-justified in mono font
         table.getColumnModel().getColumn(NAME_COLUMN).setCellRenderer(new RegisterCellRenderer(MonoRightCellRenderer.MONOSPACED_PLAIN_12POINT, SwingConstants.LEFT));
         table.getColumnModel().getColumn(NUMBER_COLUMN).setCellRenderer(new RegisterCellRenderer(MonoRightCellRenderer.MONOSPACED_PLAIN_12POINT, SwingConstants.RIGHT));
         table.getColumnModel().getColumn(VALUE_COLUMN).setCellRenderer(new RegisterCellRenderer(MonoRightCellRenderer.MONOSPACED_PLAIN_12POINT, SwingConstants.RIGHT));
-        table.setPreferredScrollableViewportSize(new Dimension(200, 700));
+        table.setPreferredScrollableViewportSize(new Dimension(UIScale.scale(200), UIScale.scale(700)));
         this.setLayout(new BorderLayout());  // table display will occupy entire width if widened
         this.add(new JScrollPane(table, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED));
     }
@@ -203,6 +205,10 @@ public abstract class RegisterBlockWindow extends JPanel implements Observer {
             }
         } else if (observable == settings) {
             updateRowHeight();
+            if (table != null) {
+                table.setSelectionBackground(ThemeColors.getRegisterSelectionBackground());
+                table.setSelectionForeground(ThemeColors.getSelectionForeground());
+            }
         } else if (obj instanceof RegisterAccessNotice) {
             RegisterAccessNotice access = (RegisterAccessNotice) obj;
             // NOTE: each register is a separate Observable
@@ -365,7 +371,8 @@ public abstract class RegisterBlockWindow extends JPanel implements Observer {
             regToolTips = row;
             columnToolTips = col;
             this.setRowSelectionAllowed(true); // highlights background color of entire row
-            this.setSelectionBackground(Color.GREEN);
+            this.setSelectionBackground(ThemeColors.getRegisterSelectionBackground());
+            this.setSelectionForeground(ThemeColors.getSelectionForeground());
         }
 
         private final String[] regToolTips;

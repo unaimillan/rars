@@ -1,8 +1,11 @@
 package com.github.unaimillan.rars.venus;
 
+import com.formdev.flatlaf.util.UIScale;
 import com.github.unaimillan.rars.Globals;
 import com.github.unaimillan.rars.assembler.Directives;
 import com.github.unaimillan.rars.riscv.*;
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
+import com.github.unaimillan.rars.venus.theme.ThemeManager;
 
 import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
@@ -64,11 +67,8 @@ public class HelpHelpAction extends GuiAction {
 
     // ideally read or computed from config file...
     private Dimension getSize() {
-        return new Dimension(800, 600);
+        return new Dimension(UIScale.scale(800), UIScale.scale(600));
     }
-
-    // Light gray background color for alternating lines of the instruction lists
-    static Color altBackgroundColor = new Color(0xEE, 0xEE, 0xEE);
 
     /**
      * Separates Instruction name descriptor from detailed (operation) description
@@ -188,11 +188,14 @@ public class HelpHelpAction extends GuiAction {
     // Set up MIPS help tab.  Most contents are generated from instruction set info.
     private JPanel createHelpInfoPanel() {
         JPanel helpInfo = new JPanel(new BorderLayout());
-        String helpRemarksColor = "CCFF99";
+        Color remarksBg = ThemeColors.getHelpRemarksBackground();
+        Color remarksFg = ThemeColors.getTextForeground();
+        String helpRemarksBgHex = toHex(remarksBg);
+        String helpRemarksFgHex = toHex(remarksFg);
         // Introductory remarks go at the top as a label
         // TODO: update this to consider 12 and 20 bit numbers rather than 16
         String helpRemarks =
-                "<html><center><table bgcolor=\"#" + helpRemarksColor + "\" border=0 cellpadding=0>" +// width="+this.getSize().getWidth()+">"+
+                "<html><body style=\"color:#" + helpRemarksFgHex + ";\"><center><table bgcolor=\"#" + helpRemarksBgHex + "\" style=\"color:#" + helpRemarksFgHex + ";\" border=0 cellpadding=0>" +// width="+this.getSize().getWidth()+">"+
                         "<tr>" +
                         "<th colspan=2><b><i><font size=+1>&nbsp;&nbsp;Operand Key for Example Instructions&nbsp;&nbsp;</font></i></b></th>" +
                         "</tr>" +
@@ -241,11 +244,12 @@ public class HelpHelpAction extends GuiAction {
                         "</tr><tr>" +
                         "<td><tt>label+100000(t2)&nbsp;&nbsp;&nbsp;</tt></td><td>sum of 32-bit integer, label's address, and contents of t2</td>" +
                         "</tr>" +
-                        "</table></center></html>";
+                        "</table></center></body></html>";
         // Original code:         mipsHelpInfo.add(new JLabel(helpRemarks, JLabel.CENTER), BorderLayout.NORTH);
         JLabel helpRemarksLabel = new JLabel(helpRemarks, JLabel.CENTER);
         helpRemarksLabel.setOpaque(true);
-        helpRemarksLabel.setBackground(Color.decode("0x" + helpRemarksColor));
+        helpRemarksLabel.setBackground(remarksBg);
+        helpRemarksLabel.setForeground(remarksFg);
         JScrollPane operandsScrollPane = new JScrollPane(helpRemarksLabel, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
                 JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
         helpInfo.add(operandsScrollPane, BorderLayout.NORTH);
@@ -268,6 +272,10 @@ public class HelpHelpAction extends GuiAction {
         return helpInfo;
     }
 
+    private static String toHex(Color c) {
+        return String.format("%02X%02X%02X", c.getRed(), c.getGreen(), c.getBlue());
+    }
+
     ///////////////  Methods to construct MIPS help tabs from internal MARS objects  //////////////
 
     /////////////////////////////////////////////////////////////////////////////
@@ -283,7 +291,7 @@ public class HelpHelpAction extends GuiAction {
         JList<String> examples = new JList<>(exampleList);
         JScrollPane scrollPane = new JScrollPane(examples, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        examples.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        examples.setFont(ThemeManager.getScaledCodeFont(Font.PLAIN, 12));
         return scrollPane;
     }
 
@@ -332,7 +340,7 @@ public class HelpHelpAction extends GuiAction {
         JList<String> examples = new JList<>(exampleList);
         JScrollPane scrollPane = new JScrollPane(examples, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        examples.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        examples.setFont(ThemeManager.getScaledCodeFont(Font.PLAIN, 12));
         examples.setCellRenderer(new MyCellRenderer());
         return scrollPane;
     }
@@ -387,7 +395,7 @@ public class HelpHelpAction extends GuiAction {
                 setBackground(list.getSelectionBackground());
                 setForeground(list.getSelectionForeground());
             } else {
-                setBackground((index % 2 == 0) ? altBackgroundColor : list.getBackground());
+                setBackground((index % 2 == 0) ? ThemeColors.getTableAlternateRow() : list.getBackground());
                 setForeground(list.getForeground());
             }
             setEnabled(list.isEnabled());
@@ -454,7 +462,10 @@ public class HelpHelpAction extends GuiAction {
                             JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
                     webpageURL = new JTextField(e.getURL().toString(), 50);
                     webpageURL.setEditable(false);
-                    webpageURL.setBackground(Color.WHITE);
+                    Color textFieldBg = UIManager.getColor("TextField.background");
+                    if (textFieldBg != null) {
+                        webpageURL.setBackground(textFieldBg);
+                    }
                     JPanel URLPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
                     URLPanel.add(new JLabel("URL: "));
                     URLPanel.add(webpageURL);

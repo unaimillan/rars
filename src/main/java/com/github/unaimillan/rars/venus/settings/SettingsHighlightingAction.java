@@ -4,12 +4,12 @@ import com.github.unaimillan.rars.Globals;
 import com.github.unaimillan.rars.Settings;
 import com.github.unaimillan.rars.venus.ExecutePane;
 import com.github.unaimillan.rars.venus.GuiAction;
-import com.github.unaimillan.rars.venus.MonoRightCellRenderer;
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
+import com.github.unaimillan.rars.venus.theme.ThemeManager;
 import com.github.unaimillan.rars.venus.util.AbstractFontSettingDialog;
 
 import javax.swing.*;
 import javax.swing.border.BevelBorder;
-import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import java.awt.*;
@@ -252,7 +252,7 @@ public class SettingsHighlightingAction extends GuiAction {
         dataHighlightPanel.add(dataHighlightButton);
         registerHighlightPanel.add(new JLabel("* Register highlighting is"));
         registerHighlightPanel.add(registerHighlightButton);
-        dataRegisterHighlightControl.setBorder(new LineBorder(Color.BLACK));
+        dataRegisterHighlightControl.setBorder(new LineBorder(ThemeColors.getBorderColor()));
         dataRegisterHighlightControl.add(dataHighlightPanel);
         dataRegisterHighlightControl.add(registerHighlightPanel);
 
@@ -316,7 +316,7 @@ public class SettingsHighlightingAction extends GuiAction {
     // Called once, upon dialog setup.
     private void initializeButtonColors() {
         Settings settings = Globals.getSettings();
-        LineBorder lineBorder = new LineBorder(Color.BLACK);
+        LineBorder lineBorder = new LineBorder(ThemeColors.getBorderColor());
         Color backgroundSetting, foregroundSetting;
         Font fontSetting;
         for (int i = 0; i < backgroundSettingPositions.length; i++) {
@@ -325,7 +325,7 @@ public class SettingsHighlightingAction extends GuiAction {
             fontSetting = settings.getFontByPosition(fontSettingPositions[i]);
             backgroundButtons[i].setBackground(backgroundSetting);
             foregroundButtons[i].setBackground(foregroundSetting);
-            fontButtons[i].setFont(MonoRightCellRenderer.MONOSPACED_PLAIN_12POINT); //fontSetting);
+            fontButtons[i].setFont(ThemeManager.getScaledCodeFont(Font.PLAIN, 12)); //fontSetting);
             fontButtons[i].setMargin(new Insets(4, 4, 4, 4));
             initialFont[i] = currentFont[i] = fontSetting;
             currentNondefaultBackground[i] = backgroundSetting;
@@ -605,11 +605,11 @@ public class SettingsHighlightingAction extends GuiAction {
 //  whether enabled or not.  The default behavior does not work
 //  well on buttons with black background.
 class ColorSelectButton extends JButton {
-    private static final Border ColorSelectButtonEnabledBorder = new BevelBorder(BevelBorder.RAISED, Color.WHITE, Color.GRAY);
-    private static final Border ColorSelectButtonDisabledBorder = new LineBorder(Color.GRAY, 2);
-
     public void setEnabled(boolean status) {
         super.setEnabled(status);
-        this.setBorder(status ? ColorSelectButtonEnabledBorder : ColorSelectButtonDisabledBorder);
+        Color borderColor = ThemeColors.getBorderColor();
+        this.setBorder(status
+                ? new BevelBorder(BevelBorder.RAISED, borderColor.brighter(), borderColor)
+                : new LineBorder(borderColor, 2));
     }
 }

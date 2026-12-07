@@ -11,6 +11,7 @@ package com.github.unaimillan.rars.venus.editors.jeditsyntax;
 
 import com.github.unaimillan.rars.util.Binary;
 
+import javax.swing.JLabel;
 import java.awt.*;
 
 /**
@@ -108,10 +109,11 @@ public class SyntaxStyle {
                 (bold ? Font.BOLD : 0)
                         | (italic ? Font.ITALIC : 0),
                 font.getSize());
-        fontMetrics = Toolkit.getDefaultToolkit().getFontMetrics(
-                lastStyledFont);
+        fontMetrics = FONT_METRICS_PROVIDER.getFontMetrics(lastStyledFont);
         return fontMetrics;
     }
+
+    private static final JLabel FONT_METRICS_PROVIDER = new JLabel();
 
 
     /**

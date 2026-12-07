@@ -1,5 +1,6 @@
 package com.github.unaimillan.rars.venus;
 
+import com.formdev.flatlaf.util.UIScale;
 import com.github.unaimillan.rars.Globals;
 import com.github.unaimillan.rars.Settings;
 import com.github.unaimillan.rars.riscv.hardware.*;
@@ -435,12 +436,12 @@ public class DataSegmentWindow extends JInternalFrame implements Observer {
         dataTable.setRowSelectionAllowed(false);
         // Addresses are column 0, render right-justified in mono font
         MonoRightCellRenderer monoRightCellRenderer = new MonoRightCellRenderer();
-        dataTable.getColumnModel().getColumn(ADDRESS_COLUMN).setPreferredWidth(60);
+        dataTable.getColumnModel().getColumn(ADDRESS_COLUMN).setPreferredWidth(UIScale.scale(60));
         dataTable.getColumnModel().getColumn(ADDRESS_COLUMN).setCellRenderer(monoRightCellRenderer);
         // Data cells are columns 1 onward, render right-justitifed in mono font but highlightable.
         AddressCellRenderer addressCellRenderer = new AddressCellRenderer();
         for (int i = 1; i < NUMBER_OF_COLUMNS; i++) {
-            dataTable.getColumnModel().getColumn(i).setPreferredWidth(60);
+            dataTable.getColumnModel().getColumn(i).setPreferredWidth(UIScale.scale(60));
             dataTable.getColumnModel().getColumn(i).setCellRenderer(addressCellRenderer);
         }
         dataTableScroller = new JScrollPane(dataTable, ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,

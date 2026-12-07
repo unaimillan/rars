@@ -3,7 +3,6 @@ package com.github.unaimillan.rars.venus.registers;
 import com.github.unaimillan.rars.venus.VenusUI;
 
 import javax.swing.*;
-import java.awt.*;
 
 /*
 Copyright (c) 2003-2006,  Pete Sanderson and Kenneth Vollmar
@@ -66,7 +65,6 @@ public class RegistersPane extends JTabbedPane {
         this.addTab("Registers", regsTab);
         this.addTab("Floating Point", fpTab);
         this.addTab("Control and Status", csrTab);
-        this.setForeground(Color.black);
 
         this.setToolTipTextAt(0, "CPU registers");
         this.setToolTipTextAt(1, "Floating point unit registers");

@@ -385,7 +385,7 @@ public class TextAreaPainter extends JComponent implements TabExpander {
      */
     public void setFont(Font font) {
         super.setFont(font);
-        fm = Toolkit.getDefaultToolkit().getFontMetrics(font);
+        fm = getFontMetrics(font);
         textArea.recalculateVisibleLines();
     }
 
@@ -401,6 +401,7 @@ public class TextAreaPainter extends JComponent implements TabExpander {
         // Second one says choose algorithm for quality over speed
         ((Graphics2D) gfx).setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         ((Graphics2D) gfx).setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        fm = gfx.getFontMetrics(getFont());
 
 
         tabSize = fm.charWidth(' ') * tabSizeChars; // was: ((Integer)textArea.getDocument().getProperty(PlainDocument.tabSizeAttribute)).intValue();

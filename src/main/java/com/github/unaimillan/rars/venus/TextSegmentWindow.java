@@ -1,5 +1,6 @@
 package com.github.unaimillan.rars.venus;
 
+import com.formdev.flatlaf.util.UIScale;
 import com.github.unaimillan.rars.Globals;
 import com.github.unaimillan.rars.ProgramStatement;
 import com.github.unaimillan.rars.Settings;
@@ -8,6 +9,7 @@ import com.github.unaimillan.rars.simulator.Simulator;
 import com.github.unaimillan.rars.simulator.SimulatorNotice;
 import com.github.unaimillan.rars.util.Binary;
 import com.github.unaimillan.rars.util.EditorFont;
+import com.github.unaimillan.rars.venus.theme.ThemeManager;
 
 import javax.swing.*;
 import javax.swing.event.*;
@@ -70,7 +72,7 @@ public class TextSegmentWindow extends JInternalFrame implements Observer {
     private Hashtable<Integer, ModifiedCode> executeMods;   // key is table model row, value is original code, basic, source.
     private final Container contentPane;
     private TextTableModel tableModel;
-    private final Font tableCellFont = new Font("Monospaced", Font.PLAIN, 12);
+    private final Font tableCellFont = ThemeManager.getScaledCodeFont(Font.PLAIN, 12);
     private boolean codeHighlighting;
     private boolean breakpointsEnabled;  // Added 31 Dec 2009
     private int highlightAddress;
@@ -83,7 +85,7 @@ public class TextSegmentWindow extends JInternalFrame implements Observer {
     private static final int BASIC_COLUMN = 3;
     private static final int SOURCE_COLUMN = 4;
 
-    private static final Font monospacedPlain12Point = new Font("Monospaced", Font.PLAIN, 12);
+    private static final Font monospacedPlain12Point = ThemeManager.getScaledCodeFont(Font.PLAIN, 12);
     // The following is displayed in the Basic and Source columns if existing code is overwritten using self-modifying code feature
     private static final String modifiedCodeMarker = " ------ ";
 
@@ -165,11 +167,11 @@ public class TextSegmentWindow extends JInternalFrame implements Observer {
         // prevents cells in row from being highlighted when user clicks on breakpoint checkbox
         table.setRowSelectionAllowed(false);
 
-        table.getColumnModel().getColumn(BREAK_COLUMN).setPreferredWidth(40);
-        table.getColumnModel().getColumn(ADDRESS_COLUMN).setPreferredWidth(80);
-        table.getColumnModel().getColumn(CODE_COLUMN).setPreferredWidth(80);
-        table.getColumnModel().getColumn(BASIC_COLUMN).setPreferredWidth(160);
-        table.getColumnModel().getColumn(SOURCE_COLUMN).setPreferredWidth(280);
+        table.getColumnModel().getColumn(BREAK_COLUMN).setPreferredWidth(UIScale.scale(40));
+        table.getColumnModel().getColumn(ADDRESS_COLUMN).setPreferredWidth(UIScale.scale(80));
+        table.getColumnModel().getColumn(CODE_COLUMN).setPreferredWidth(UIScale.scale(80));
+        table.getColumnModel().getColumn(BASIC_COLUMN).setPreferredWidth(UIScale.scale(160));
+        table.getColumnModel().getColumn(SOURCE_COLUMN).setPreferredWidth(UIScale.scale(280));
 
         CodeCellRenderer codeStepHighlighter = new CodeCellRenderer();
         table.getColumnModel().getColumn(BASIC_COLUMN).setCellRenderer(codeStepHighlighter);
@@ -847,7 +849,7 @@ public class TextSegmentWindow extends JInternalFrame implements Observer {
                                                        boolean isSelected, boolean hasFocus, int row, int column) {
             JLabel cell = (JLabel) super.getTableCellRendererComponent(table, value,
                     isSelected, hasFocus, row, column);
-            cell.setFont(MonoRightCellRenderer.MONOSPACED_PLAIN_12POINT);
+            cell.setFont(monospacedPlain12Point);
             cell.setHorizontalAlignment(SwingConstants.RIGHT);
             if (row % 2 == 0) {
                 cell.setBackground(Globals.getSettings().getColorSettingByPosition(Settings.EVEN_ROW_BACKGROUND));

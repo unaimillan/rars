@@ -1,5 +1,6 @@
 package com.github.unaimillan.rars.venus.run;
 
+import com.formdev.flatlaf.util.UIScale;
 import com.github.unaimillan.rars.Globals;
 
 import javax.swing.*;
@@ -88,7 +89,7 @@ public class RunSpeedPanel extends JPanel {
     private RunSpeedPanel() {
         super(new BorderLayout());
         runSpeedSlider = new JSlider(JSlider.HORIZONTAL, SPEED_INDEX_MIN, SPEED_INDEX_MAX, SPEED_INDEX_INIT);
-        runSpeedSlider.setSize(new Dimension(100, (int) runSpeedSlider.getSize().getHeight()));
+        runSpeedSlider.setSize(new Dimension(UIScale.scale(100), (int) runSpeedSlider.getSize().getHeight()));
         runSpeedSlider.setMaximumSize(runSpeedSlider.getSize());
         runSpeedSlider.setMajorTickSpacing(5);
         runSpeedSlider.setPaintTicks(true); //Create the label table
