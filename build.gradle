@@ -126,8 +126,8 @@ tasks.register('e2eShadowJarJava8') {
 
         def checks = [
                 [name: 'CLI help', args: ['h'], expectedExit: 0],
-                [name: 'RV32 fadd.s', args: ['nc', 'sm', file('src/test/resources/riscv32/fadd.s').absolutePath], expectedExit: 42],
-                [name: 'RV64 addi.S', args: ['nc', 'sm', 'rv64', file('src/test/resources/riscv64/addi.S').absolutePath], expectedExit: 42],
+                [name: 'RV32 fadd.s', args: ['nc', 'sm', file('src/test/resources/riscv-tests/rv32uf/fadd.s').absolutePath], expectedExit: 42],
+                [name: 'RV64 addi.s', args: ['nc', 'sm', 'rv64', file('src/test/resources/riscv-tests/rv64ui/addi.s').absolutePath], expectedExit: 42],
         ]
 
         checks.each { check ->
