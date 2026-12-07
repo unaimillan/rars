@@ -1,9 +1,12 @@
 package com.github.unaimillan.rars.tools;
 
+import com.formdev.flatlaf.util.UIScale;
 import com.github.unaimillan.rars.riscv.hardware.AccessNotice;
 import com.github.unaimillan.rars.riscv.hardware.Memory;
 import com.github.unaimillan.rars.riscv.hardware.MemoryAccessNotice;
 import com.github.unaimillan.rars.util.Binary;
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
+import com.github.unaimillan.rars.venus.theme.ThemeManager;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -72,9 +75,14 @@ public class CacheSimulator extends AbstractToolAndApplication {
     private JCheckBox logShow;
 
     // Some GUI settings
-    private final EmptyBorder emptyBorder = new EmptyBorder(4, 4, 4, 4);
-    private final Font countFonts = new Font("Times", Font.BOLD, 12);
-    private final Color backgroundColor = Color.WHITE;
+    private static EmptyBorder createEmptyBorder() {
+        int pad = UIScale.scale(4);
+        return new EmptyBorder(pad, pad, pad, pad);
+    }
+
+    private static Font getCountFont() {
+        return new Font("Times", Font.BOLD, UIScale.scale(12));
+    }
 
     // Values for Combo Boxes
     private int[] cacheBlockSizeChoicesInt, cacheBlockCountChoicesInt;
@@ -163,18 +171,27 @@ public class CacheSimulator extends AbstractToolAndApplication {
                         debug = e.getStateChange() == ItemEvent.SELECTED;
                         resetLogDisplay();
                         logText.setEnabled(debug);
-                        logText.setBackground(debug ? Color.WHITE : logPanel.getBackground());
+                        updateLogTextBackground();
                     }
                 });
         logPanel.add(logShow);
         logText = new JTextArea(5, 70);
         logText.setEnabled(debug);
-        logText.setBackground(debug ? Color.WHITE : logPanel.getBackground());
-        logText.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        updateLogTextBackground();
+        logText.setFont(ThemeManager.getScaledCodeFont(Font.PLAIN, 12));
         logText.setToolTipText("Displays cache activity log if enabled");
         logScroll = new JScrollPane(logText, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         logPanel.add(logScroll);
         return logPanel;
+    }
+
+    private void updateLogTextBackground() {
+        if (debug) {
+            Color textAreaBg = UIManager.getColor("TextArea.background");
+            logText.setBackground(textAreaBg != null ? textAreaBg : ThemeColors.getPanelBackground());
+        } else {
+            logText.setBackground(logPanel.getBackground());
+        }
     }
 
 
@@ -186,7 +203,6 @@ public class CacheSimulator extends AbstractToolAndApplication {
         organization.setBorder(otb);
         cachePlacementSelector = new JComboBox<>(placementPolicyChoices);
         cachePlacementSelector.setEditable(false);
-        cachePlacementSelector.setBackground(backgroundColor);
         cachePlacementSelector.setSelectedIndex(defaultPlacementPolicyIndex);
         cachePlacementSelector.addActionListener(
                 new ActionListener() {
@@ -198,12 +214,10 @@ public class CacheSimulator extends AbstractToolAndApplication {
 
         cacheReplacementSelector = new JComboBox<>(replacementPolicyChoices);
         cacheReplacementSelector.setEditable(false);
-        cacheReplacementSelector.setBackground(backgroundColor);
         cacheReplacementSelector.setSelectedIndex(defaultReplacementPolicyIndex);
 
         cacheBlockSizeSelector = new JComboBox<>(cacheBlockSizeChoices);
         cacheBlockSizeSelector.setEditable(false);
-        cacheBlockSizeSelector.setBackground(backgroundColor);
         cacheBlockSizeSelector.setSelectedIndex(defaultCacheBlockSizeIndex);
         cacheBlockSizeSelector.addActionListener(
                 new ActionListener() {
@@ -214,7 +228,6 @@ public class CacheSimulator extends AbstractToolAndApplication {
                 });
         cacheBlockCountSelector = new JComboBox<>(cacheBlockCountChoices);
         cacheBlockCountSelector.setEditable(false);
-        cacheBlockCountSelector.setBackground(backgroundColor);
         cacheBlockCountSelector.setSelectedIndex(defaultCacheBlockCountIndex);
         cacheBlockCountSelector.addActionListener(
                 new ActionListener() {
@@ -230,7 +243,6 @@ public class CacheSimulator extends AbstractToolAndApplication {
 
         cacheSetSizeSelector = new JComboBox<>(cacheSetSizeChoices);
         cacheSetSizeSelector.setEditable(false);
-        cacheSetSizeSelector.setBackground(backgroundColor);
         cacheSetSizeSelector.setSelectedIndex(defaultCacheSetSizeIndex);
         cacheSetSizeSelector.addActionListener(
                 new ActionListener() {
@@ -239,14 +251,17 @@ public class CacheSimulator extends AbstractToolAndApplication {
                     }
                 });
 
+        EmptyBorder rowBorder = createEmptyBorder();
+        Font countFont = getCountFont();
+
         // ALL COMPONENTS FOR "CACHE ORGANIZATION" SECTION
         JPanel placementPolicyRow = getPanelWithBorderLayout();
-        placementPolicyRow.setBorder(emptyBorder);
+        placementPolicyRow.setBorder(rowBorder);
         placementPolicyRow.add(new JLabel("Placement Policy "), BorderLayout.WEST);
         placementPolicyRow.add(cachePlacementSelector, BorderLayout.EAST);
 
         JPanel replacementPolicyRow = getPanelWithBorderLayout();
-        replacementPolicyRow.setBorder(emptyBorder);
+        replacementPolicyRow.setBorder(rowBorder);
         replacementPolicyRow.add(new JLabel("Block Replacement Policy "), BorderLayout.WEST);
       /*       replacementPolicyDisplay = new JTextField("N/A",6);
          replacementPolicyDisplay.setEditable(false);
@@ -255,7 +270,7 @@ public class CacheSimulator extends AbstractToolAndApplication {
         replacementPolicyRow.add(cacheReplacementSelector, BorderLayout.EAST);
 
         JPanel cacheSetSizeRow = getPanelWithBorderLayout();
-        cacheSetSizeRow.setBorder(emptyBorder);
+        cacheSetSizeRow.setBorder(rowBorder);
         cacheSetSizeRow.add(new JLabel("Set size (blocks) "), BorderLayout.WEST);
         cacheSetSizeRow.add(cacheSetSizeSelector, BorderLayout.EAST);
 
@@ -271,23 +286,22 @@ public class CacheSimulator extends AbstractToolAndApplication {
          cachableAddressesRow.add(cachableAddressesDisplay, BorderLayout.EAST);
       */
         JPanel cacheNumberBlocksRow = getPanelWithBorderLayout();
-        cacheNumberBlocksRow.setBorder(emptyBorder);
+        cacheNumberBlocksRow.setBorder(rowBorder);
         cacheNumberBlocksRow.add(new JLabel("Number of blocks "), BorderLayout.WEST);
         cacheNumberBlocksRow.add(cacheBlockCountSelector, BorderLayout.EAST);
 
         JPanel cacheBlockSizeRow = getPanelWithBorderLayout();
-        cacheBlockSizeRow.setBorder(emptyBorder);
+        cacheBlockSizeRow.setBorder(rowBorder);
         cacheBlockSizeRow.add(new JLabel("Cache block size (words) "), BorderLayout.WEST);
         cacheBlockSizeRow.add(cacheBlockSizeSelector, BorderLayout.EAST);
 
         JPanel cacheTotalSizeRow = getPanelWithBorderLayout();
-        cacheTotalSizeRow.setBorder(emptyBorder);
+        cacheTotalSizeRow.setBorder(rowBorder);
         cacheTotalSizeRow.add(new JLabel("Cache size (bytes) "), BorderLayout.WEST);
         cacheSizeDisplay = new JTextField(8);
         cacheSizeDisplay.setHorizontalAlignment(JTextField.RIGHT);
         cacheSizeDisplay.setEditable(false);
-        cacheSizeDisplay.setBackground(backgroundColor);
-        cacheSizeDisplay.setFont(countFonts);
+        cacheSizeDisplay.setFont(countFont);
         cacheTotalSizeRow.add(cacheSizeDisplay, BorderLayout.EAST);
         updateCacheSizeDisplay();
 
@@ -309,44 +323,43 @@ public class CacheSimulator extends AbstractToolAndApplication {
         TitledBorder ptb = new TitledBorder("Cache Performance");
         ptb.setTitleJustification(TitledBorder.CENTER);
         performance.setBorder(ptb);
+        EmptyBorder rowBorder = createEmptyBorder();
+        Font countFont = getCountFont();
+
         JPanel memoryAccessCountRow = getPanelWithBorderLayout();
-        memoryAccessCountRow.setBorder(emptyBorder);
+        memoryAccessCountRow.setBorder(rowBorder);
         memoryAccessCountRow.add(new JLabel("Memory Access Count "), BorderLayout.WEST);
         memoryAccessCountDisplay = new JTextField(10);
         memoryAccessCountDisplay.setHorizontalAlignment(JTextField.RIGHT);
         memoryAccessCountDisplay.setEditable(false);
-        memoryAccessCountDisplay.setBackground(backgroundColor);
-        memoryAccessCountDisplay.setFont(countFonts);
+        memoryAccessCountDisplay.setFont(countFont);
         memoryAccessCountRow.add(memoryAccessCountDisplay, BorderLayout.EAST);
 
         JPanel cacheHitCountRow = getPanelWithBorderLayout();
-        cacheHitCountRow.setBorder(emptyBorder);
+        cacheHitCountRow.setBorder(rowBorder);
         cacheHitCountRow.add(new JLabel("Cache Hit Count "), BorderLayout.WEST);
         cacheHitCountDisplay = new JTextField(10);
         cacheHitCountDisplay.setHorizontalAlignment(JTextField.RIGHT);
         cacheHitCountDisplay.setEditable(false);
-        cacheHitCountDisplay.setBackground(backgroundColor);
-        cacheHitCountDisplay.setFont(countFonts);
+        cacheHitCountDisplay.setFont(countFont);
         cacheHitCountRow.add(cacheHitCountDisplay, BorderLayout.EAST);
 
         JPanel cacheMissCountRow = getPanelWithBorderLayout();
-        cacheMissCountRow.setBorder(emptyBorder);
+        cacheMissCountRow.setBorder(rowBorder);
         cacheMissCountRow.add(new JLabel("Cache Miss Count "), BorderLayout.WEST);
         cacheMissCountDisplay = new JTextField(10);
         cacheMissCountDisplay.setHorizontalAlignment(JTextField.RIGHT);
         cacheMissCountDisplay.setEditable(false);
-        cacheMissCountDisplay.setBackground(backgroundColor);
-        cacheMissCountDisplay.setFont(countFonts);
+        cacheMissCountDisplay.setFont(countFont);
         cacheMissCountRow.add(cacheMissCountDisplay, BorderLayout.EAST);
 
         JPanel cacheHitRateRow = getPanelWithBorderLayout();
-        cacheHitRateRow.setBorder(emptyBorder);
+        cacheHitRateRow.setBorder(rowBorder);
         cacheHitRateRow.add(new JLabel("Cache Hit Rate "), BorderLayout.WEST);
         cacheHitRateDisplay = new JProgressBar(JProgressBar.HORIZONTAL, 0, 100);
         cacheHitRateDisplay.setStringPainted(true);
-        cacheHitRateDisplay.setForeground(Color.BLUE);
-        cacheHitRateDisplay.setBackground(backgroundColor);
-        cacheHitRateDisplay.setFont(countFonts);
+        cacheHitRateDisplay.setForeground(ThemeColors.getToolAccentBlue());
+        cacheHitRateDisplay.setFont(countFont);
         cacheHitRateRow.add(cacheHitRateDisplay, BorderLayout.EAST);
 
         resetCounts();
@@ -371,13 +384,14 @@ public class CacheSimulator extends AbstractToolAndApplication {
         tableTitle2.add(new JLabel("(block 0 at top)"));
         animationsLabel.add(tableTitle1);
         animationsLabel.add(tableTitle2);
-        Dimension colorKeyBoxSize = new Dimension(8, 8);
+        Dimension colorKeyBoxSize = new Dimension(UIScale.scale(8), UIScale.scale(8));
+        Color keyBorderColor = ThemeColors.getBorderColor();
 
         JPanel emptyKey = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JPanel emptyBox = new JPanel();
         emptyBox.setSize(colorKeyBoxSize);
         emptyBox.setBackground(animations.defaultColor);
-        emptyBox.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+        emptyBox.setBorder(BorderFactory.createLineBorder(keyBorderColor));
         emptyKey.add(emptyBox);
         emptyKey.add(new JLabel(" = empty"));
 
@@ -385,7 +399,7 @@ public class CacheSimulator extends AbstractToolAndApplication {
         JPanel missKey = new JPanel(new FlowLayout(FlowLayout.LEFT));
         missBox.setSize(colorKeyBoxSize);
         missBox.setBackground(animations.missColor);
-        missBox.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+        missBox.setBorder(BorderFactory.createLineBorder(keyBorderColor));
         missKey.add(missBox);
         missKey.add(new JLabel(" = miss"));
 
@@ -393,7 +407,7 @@ public class CacheSimulator extends AbstractToolAndApplication {
         JPanel hitBox = new JPanel();
         hitBox.setSize(colorKeyBoxSize);
         hitBox.setBackground(animations.hitColor);
-        hitBox.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+        hitBox.setBorder(BorderFactory.createLineBorder(keyBorderColor));
         hitKey.add(hitBox);
         hitKey.add(new JLabel(" = hit"));
 
@@ -850,9 +864,14 @@ public class CacheSimulator extends AbstractToolAndApplication {
 
         private final Box animation;
         private JTextField[] blocks;
-        public final Color hitColor = Color.GREEN;
-        public final Color missColor = Color.RED;
-        public final Color defaultColor = Color.WHITE;
+        public final Color hitColor = ThemeColors.getToolSuccessBackground();
+        public final Color missColor = ThemeColors.getToolErrorBackground();
+        public final Color defaultColor = getDefaultBlockColor();
+
+        private Color getDefaultBlockColor() {
+            Color bg = UIManager.getColor("TextField.background");
+            return bg != null ? bg : ThemeColors.getPanelBackground();
+        }
 
         public Animation() {
             animation = Box.createVerticalBox();
@@ -885,15 +904,17 @@ public class CacheSimulator extends AbstractToolAndApplication {
             animation.setVisible(false);
             animation.removeAll();
             int numberOfBlocks = cacheBlockCountChoicesInt[cacheBlockCountSelector.getSelectedIndex()];
-            int totalVerticalPixels = 128;
+            int totalVerticalPixels = UIScale.scale(128);
             int blockPixelHeight = (numberOfBlocks > totalVerticalPixels) ? 1 : totalVerticalPixels / numberOfBlocks;
-            int blockPixelWidth = 40;
+            int blockPixelWidth = UIScale.scale(40);
             Dimension blockDimension = new Dimension(blockPixelWidth, blockPixelHeight);
             blocks = new JTextField[numberOfBlocks];
+            Color blockForeground = ThemeColors.getTextForeground();
             for (int i = 0; i < numberOfBlocks; i++) {
                 blocks[i] = new JTextField();
                 blocks[i].setEditable(false);
                 blocks[i].setBackground(defaultColor);
+                blocks[i].setForeground(blockForeground);
                 blocks[i].setSize(blockDimension);
                 blocks[i].setPreferredSize(blockDimension);
                 animation.add(blocks[i]);

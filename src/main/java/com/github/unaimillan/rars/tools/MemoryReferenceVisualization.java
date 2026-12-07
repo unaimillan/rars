@@ -65,7 +65,6 @@ public class MemoryReferenceVisualization extends AbstractToolAndApplication {
     // Some GUI settings
     private final EmptyBorder emptyBorder = new EmptyBorder(4, 4, 4, 4);
     private final Font countFonts = new Font("Times", Font.BOLD, 12);
-    private final Color backgroundColor = Color.WHITE;
 
     // Values for Combo Boxes
 
@@ -298,7 +297,6 @@ public class MemoryReferenceVisualization extends AbstractToolAndApplication {
                 });
         wordsPerUnitSelector = new JComboBox<>(wordsPerUnitChoices);
         wordsPerUnitSelector.setEditable(false);
-        wordsPerUnitSelector.setBackground(backgroundColor);
         wordsPerUnitSelector.setSelectedIndex(defaultWordsPerUnitIndex);
         wordsPerUnitSelector.setToolTipText("Number of memory words represented by one visualization element (rectangle)");
         wordsPerUnitSelector.addActionListener(
@@ -310,7 +308,6 @@ public class MemoryReferenceVisualization extends AbstractToolAndApplication {
                 });
         visualizationUnitPixelWidthSelector = new JComboBox<>(visualizationUnitPixelWidthChoices);
         visualizationUnitPixelWidthSelector.setEditable(false);
-        visualizationUnitPixelWidthSelector.setBackground(backgroundColor);
         visualizationUnitPixelWidthSelector.setSelectedIndex(defaultVisualizationUnitPixelWidthIndex);
         visualizationUnitPixelWidthSelector.setToolTipText("Width in pixels of rectangle representing memory access");
         visualizationUnitPixelWidthSelector.addActionListener(
@@ -323,7 +320,6 @@ public class MemoryReferenceVisualization extends AbstractToolAndApplication {
                 });
         visualizationUnitPixelHeightSelector = new JComboBox<>(visualizationUnitPixelHeightChoices);
         visualizationUnitPixelHeightSelector.setEditable(false);
-        visualizationUnitPixelHeightSelector.setBackground(backgroundColor);
         visualizationUnitPixelHeightSelector.setSelectedIndex(defaultVisualizationUnitPixelHeightIndex);
         visualizationUnitPixelHeightSelector.setToolTipText("Height in pixels of rectangle representing memory access");
         visualizationUnitPixelHeightSelector.addActionListener(
@@ -336,7 +332,6 @@ public class MemoryReferenceVisualization extends AbstractToolAndApplication {
                 });
         visualizationPixelWidthSelector = new JComboBox<>(displayAreaPixelWidthChoices);
         visualizationPixelWidthSelector.setEditable(false);
-        visualizationPixelWidthSelector.setBackground(backgroundColor);
         visualizationPixelWidthSelector.setSelectedIndex(defaultDisplayWidthIndex);
         visualizationPixelWidthSelector.setToolTipText("Total width in pixels of visualization area");
         visualizationPixelWidthSelector.addActionListener(
@@ -352,7 +347,6 @@ public class MemoryReferenceVisualization extends AbstractToolAndApplication {
                 });
         visualizationPixelHeightSelector = new JComboBox<>(displayAreaPixelHeightChoices);
         visualizationPixelHeightSelector.setEditable(false);
-        visualizationPixelHeightSelector.setBackground(backgroundColor);
         visualizationPixelHeightSelector.setSelectedIndex(defaultDisplayHeightIndex);
         visualizationPixelHeightSelector.setToolTipText("Total height in pixels of visualization area");
         visualizationPixelHeightSelector.addActionListener(
@@ -368,7 +362,6 @@ public class MemoryReferenceVisualization extends AbstractToolAndApplication {
                 });
         displayBaseAddressSelector = new JComboBox<>(displayBaseAddressChoices);
         displayBaseAddressSelector.setEditable(false);
-        displayBaseAddressSelector.setBackground(backgroundColor);
         displayBaseAddressSelector.setSelectedIndex(defaultBaseAddressIndex);
         displayBaseAddressSelector.setToolTipText("Base address for visualization area (upper left corner)");
         displayBaseAddressSelector.addActionListener(
@@ -540,9 +533,11 @@ public class MemoryReferenceVisualization extends AbstractToolAndApplication {
     //  Class that represents the panel for visualizing and animating memory reference
     //  patterns.
     private class GraphicsPanel extends JPanel {
-        // override default paint method to assure visualized reference pattern is produced every time
+        // override default paintComponent method to assure visualized reference pattern is produced every time
         // the panel is repainted.
-        public void paint(Graphics g) {
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
             paintGrid(g, theGrid);
             if (drawHashMarksSelector.isSelected()) {
                 paintHashMarks(g, theGrid);

@@ -27,6 +27,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 package com.github.unaimillan.rars.tools;//.bhtsim;
 
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
@@ -90,19 +92,25 @@ public class BHTSimGUI extends JPanel {
     private JTextArea m_taLog;
 
     /**
-     * constant for the color that highlights the current BHT entry
+     * Returns the theme-aware color that highlights the current BHT entry.
      */
-    public final static Color COLOR_PREPREDICTION = Color.yellow;
+    public static Color getColorPreprediction() {
+        return ThemeColors.getToolWarningBackground();
+    }
 
     /**
-     * constant for the color to signal a correct prediction
+     * Returns the theme-aware color to signal a correct prediction.
      */
-    public final static Color COLOR_PREDICTION_CORRECT = Color.green;
+    public static Color getColorPredictionCorrect() {
+        return ThemeColors.getToolSuccessBackground();
+    }
 
     /**
-     * constant for the color to signal a misprediction
+     * Returns the theme-aware color to signal a misprediction.
      */
-    public final static Color COLOR_PREDICTION_INCORRECT = Color.red;
+    public static Color getColorPredictionIncorrect() {
+        return ThemeColors.getToolErrorBackground();
+    }
 
     /**
      * constant for the String representing "take the branch"
@@ -160,7 +168,8 @@ public class BHTSimGUI extends JPanel {
         theTable.setDefaultRenderer(Integer.class, defRenderer);
         theTable.setDefaultRenderer(String.class, defRenderer);
 
-        theTable.setSelectionBackground(BHTSimGUI.COLOR_PREPREDICTION);
+        theTable.setSelectionBackground(getColorPreprediction());
+        theTable.setSelectionForeground(ThemeColors.getSelectionForeground());
         theTable.setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
 
         return theTable;

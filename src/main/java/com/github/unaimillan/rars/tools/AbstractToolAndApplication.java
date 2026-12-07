@@ -1,5 +1,6 @@
 package com.github.unaimillan.rars.tools;
 
+import com.formdev.flatlaf.util.UIScale;
 import com.github.unaimillan.rars.AssemblyException;
 import com.github.unaimillan.rars.Globals;
 import com.github.unaimillan.rars.RISCVprogram;
@@ -75,8 +76,10 @@ public abstract class AbstractToolAndApplication extends JFrame implements Tool,
     private final String heading; // Text to be displayed in the top portion of the main window.
 
     // Some GUI settings
-    private final EmptyBorder emptyBorder = new EmptyBorder(4, 4, 4, 4);
-    private final Color backgroundColor = Color.WHITE;
+    private static EmptyBorder createEmptyBorder() {
+        int pad = UIScale.scale(4);
+        return new EmptyBorder(pad, pad, pad, pad);
+    }
 
 
     private final int lowMemoryAddress = Memory.dataSegmentBaseAddress;
@@ -160,7 +163,7 @@ public abstract class AbstractToolAndApplication extends JFrame implements Tool,
         initializePreGUI();
 
         JPanel contentPane = new JPanel(new BorderLayout(5, 5));
-        contentPane.setBorder(emptyBorder);
+        contentPane.setBorder(createEmptyBorder());
         contentPane.setOpaque(true);
         contentPane.add(buildHeadingArea(), BorderLayout.NORTH);
         contentPane.add(buildMainDisplayArea(), BorderLayout.CENTER);
@@ -202,7 +205,7 @@ public abstract class AbstractToolAndApplication extends JFrame implements Tool,
         theWindow = dialog;
         initializePreGUI();
         JPanel contentPane = new JPanel(new BorderLayout(5, 5));
-        contentPane.setBorder(emptyBorder);
+        contentPane.setBorder(createEmptyBorder());
         contentPane.setOpaque(true);
         contentPane.add(buildHeadingArea(), BorderLayout.NORTH);
         contentPane.add(buildMainDisplayArea(), BorderLayout.CENTER);
@@ -252,7 +255,7 @@ public abstract class AbstractToolAndApplication extends JFrame implements Tool,
         // Details for heading area (top)
         headingLabel.setText(heading);
         headingLabel.setHorizontalTextPosition(JLabel.CENTER);
-        headingLabel.setFont(new Font(headingLabel.getFont().getFontName(), Font.PLAIN, 18));
+        headingLabel.setFont(new Font(headingLabel.getFont().getFontName(), Font.PLAIN, UIScale.scale(18)));
         return headingPanel;
     }
 
@@ -374,8 +377,8 @@ public abstract class AbstractToolAndApplication extends JFrame implements Tool,
 
         operationStatusMessages = new MessageField("No file open.");
         operationStatusMessages.setColumns(40);
-        operationStatusMessages.setMargin(new Insets(0, 3, 0, 3)); //(top, left, bottom, right)
-        operationStatusMessages.setBackground(backgroundColor);
+        operationStatusMessages.setMargin(new Insets(0, UIScale.scale(3), 0, UIScale.scale(3))); //(top, left, bottom, right)
+        operationStatusMessages.setEditable(false);
         operationStatusMessages.setFocusable(false);
         operationStatusMessages.setToolTipText("Display operation status messages");
 

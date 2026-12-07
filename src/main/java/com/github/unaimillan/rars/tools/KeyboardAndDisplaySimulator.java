@@ -1,8 +1,10 @@
 package com.github.unaimillan.rars.tools;
 
+import com.formdev.flatlaf.util.UIScale;
 import com.github.unaimillan.rars.Globals;
 import com.github.unaimillan.rars.riscv.hardware.*;
 import com.github.unaimillan.rars.util.Binary;
+import com.github.unaimillan.rars.venus.theme.ThemeManager;
 import com.github.unaimillan.rars.venus.util.AbstractFontSettingDialog;
 
 import javax.swing.*;
@@ -80,7 +82,7 @@ public class KeyboardAndDisplaySimulator extends AbstractToolAndApplication {
     private static String displayPanelTitle, keyboardPanelTitle;
     private static final char VT_FILL = ' ';  // fill character for virtual terminal (random access mode)
 
-    public static Dimension preferredTextAreaDimension = new Dimension(400, 200);
+    public static Dimension preferredTextAreaDimension = new Dimension(UIScale.scale(400), UIScale.scale(200));
     private static final Insets textAreaInsets = new Insets(4, 4, 4, 4);
 
     // Time delay to process Transmitter Data is simulated by counting instruction executions.
@@ -125,7 +127,7 @@ public class KeyboardAndDisplaySimulator extends AbstractToolAndApplication {
     private JScrollPane keyAccepterScrollPane;
     private JTextArea keyEventAccepter;
     private JButton fontButton;
-    private final Font defaultFont = new Font(Font.MONOSPACED, Font.PLAIN, 12);
+    private final Font defaultFont = ThemeManager.getScaledCodeFont(Font.PLAIN, 12);
 
 
     public static final int EXTERNAL_INTERRUPT_KEYBOARD = 0x00000040;
@@ -808,7 +810,7 @@ public class KeyboardAndDisplaySimulator extends AbstractToolAndApplication {
         public DelayLengthPanel() {
             super(new BorderLayout());
             delayLengthSlider = new JSlider(JSlider.HORIZONTAL, DELAY_INDEX_MIN, DELAY_INDEX_MAX, DELAY_INDEX_INIT);
-            delayLengthSlider.setSize(new Dimension(100, (int) delayLengthSlider.getSize().getHeight()));
+            delayLengthSlider.setSize(new Dimension(UIScale.scale(100), (int) delayLengthSlider.getSize().getHeight()));
             delayLengthSlider.setMaximumSize(delayLengthSlider.getSize());
             delayLengthSlider.addChangeListener(new DelayLengthListener());
             sliderLabel = new JLabel(setLabel(delayLengthIndex));

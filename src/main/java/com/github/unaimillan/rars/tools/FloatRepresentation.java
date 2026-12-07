@@ -1,10 +1,13 @@
 package com.github.unaimillan.rars.tools;
 
+import com.formdev.flatlaf.util.UIScale;
 import com.github.unaimillan.rars.Globals;
 import com.github.unaimillan.rars.riscv.hardware.AccessNotice;
 import com.github.unaimillan.rars.riscv.hardware.FloatingPointRegisterFile;
 import com.github.unaimillan.rars.riscv.hardware.Register;
 import com.github.unaimillan.rars.util.Binary;
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
+import com.github.unaimillan.rars.venus.theme.ThemeManager;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -68,16 +71,44 @@ public class FloatRepresentation extends AbstractToolAndApplication {
     private static final int maxLengthDecimal = 20;
     private static final String denormalizedLabel = "                 significand (denormalized - no 'hidden bit')";
     private static final String normalizedLabel = "                 significand ('hidden bit' underlined)       ";
-    private static final Font instructionsFont = new Font("Arial", Font.PLAIN, 14);
-    private static final Font hexDisplayFont = new Font("Courier", Font.PLAIN, 32);
-    private static final Font binaryDisplayFont = new Font("Courier", Font.PLAIN, 18);
-    private static final Font decimalDisplayFont = new Font("Courier", Font.PLAIN, 18);
-    private static final Color hexDisplayColor = Color.red;
-    private static final Color binaryDisplayColor = Color.black;
-    private static final Color decimalDisplayColor = Color.blue;
-    private static final String expansionFontTag = "<font size=\"+1\" face=\"Courier\" color=\"#000000\">";
-    private static final String instructionFontTag = "<font size=\"+0\" face=\"Verdana, Arial, Helvetica\" color=\"#000000\">";
     private static final int exponentBias = 127;  // 32 bit floating point exponent bias
+
+    private static Font getInstructionsFont() {
+        return new Font("Arial", Font.PLAIN, UIScale.scale(14));
+    }
+
+    private static Font getHexDisplayFont() {
+        return ThemeManager.getScaledCodeFont(Font.PLAIN, 32);
+    }
+
+    private static Font getBinaryDisplayFont() {
+        return ThemeManager.getScaledCodeFont(Font.PLAIN, 18);
+    }
+
+    private static Font getDecimalDisplayFont() {
+        return ThemeManager.getScaledCodeFont(Font.PLAIN, 18);
+    }
+
+    private static Color getHexDisplayColor() {
+        return ThemeColors.getToolAccentRed();
+    }
+
+    private static Color getBinaryDisplayColor() {
+        return ThemeColors.getTextForeground();
+    }
+
+    private static Color getDecimalDisplayColor() {
+        return ThemeColors.getToolAccentBlue();
+    }
+
+    private static String toHexColor(Color color) {
+        return String.format("#%02X%02X%02X", color.getRed(), color.getGreen(), color.getBlue());
+    }
+
+    private static String getExpansionFontTag() {
+        return "<font size=\"+1\" face=\"" + ThemeManager.getCodeFontFamily()
+                + "\" color=\"" + toHexColor(ThemeColors.getTextForeground()) + "\">";
+    }
 
     private Register attachedRegister = null;
     private Register[] fpRegisters;
@@ -200,8 +231,8 @@ public class FloatRepresentation extends AbstractToolAndApplication {
 
         // Editable display for hexadecimal version of the float value
         hexDisplay = new JTextField(defaultHex, maxLengthHex + 1);
-        hexDisplay.setFont(hexDisplayFont);
-        hexDisplay.setForeground(hexDisplayColor);
+        hexDisplay.setFont(getHexDisplayFont());
+        hexDisplay.setForeground(getHexDisplayColor());
         hexDisplay.setHorizontalAlignment(JTextField.RIGHT);
         hexDisplay.setToolTipText(maxLengthHex + "-digit hexadecimal (base 16) display");
         hexDisplay.setEditable(true);
@@ -220,25 +251,27 @@ public class FloatRepresentation extends AbstractToolAndApplication {
         // Editable display for binary version of float value.
         // It is split into 3 separately editable components (sign,exponent,fraction)
 
+        Font binaryFont = getBinaryDisplayFont();
+        Color binaryColor = getBinaryDisplayColor();
         binarySignDisplay = new JTextField(defaultBinarySign, maxLengthBinarySign + 1);
-        binarySignDisplay.setFont(binaryDisplayFont);
-        binarySignDisplay.setForeground(binaryDisplayColor);
+        binarySignDisplay.setFont(binaryFont);
+        binarySignDisplay.setForeground(binaryColor);
         binarySignDisplay.setHorizontalAlignment(JTextField.RIGHT);
         binarySignDisplay.setToolTipText("The sign bit");
         binarySignDisplay.setEditable(true);
         binarySignDisplay.revalidate();
 
         binaryExponentDisplay = new JTextField(defaultBinaryExponent, maxLengthBinaryExponent + 1);
-        binaryExponentDisplay.setFont(binaryDisplayFont);
-        binaryExponentDisplay.setForeground(binaryDisplayColor);
+        binaryExponentDisplay.setFont(binaryFont);
+        binaryExponentDisplay.setForeground(binaryColor);
         binaryExponentDisplay.setHorizontalAlignment(JTextField.RIGHT);
         binaryExponentDisplay.setToolTipText(maxLengthBinaryExponent + "-bit exponent");
         binaryExponentDisplay.setEditable(true);
         binaryExponentDisplay.revalidate();
 
         binaryFractionDisplay = new BinaryFractionDisplayTextField(defaultBinaryFraction, maxLengthBinaryFraction + 1);
-        binaryFractionDisplay.setFont(binaryDisplayFont);
-        binaryFractionDisplay.setForeground(binaryDisplayColor);
+        binaryFractionDisplay.setFont(binaryFont);
+        binaryFractionDisplay.setForeground(binaryColor);
         binaryFractionDisplay.setHorizontalAlignment(JTextField.RIGHT);
         binaryFractionDisplay.setToolTipText(maxLengthBinaryFraction + "-bit fraction");
         binaryFractionDisplay.setEditable(true);
@@ -274,7 +307,7 @@ public class FloatRepresentation extends AbstractToolAndApplication {
         // Non-Editable display for expansion of binary representation
 
         expansionDisplay = new JLabel(new FlavorsOfFloat().expansionString);
-        expansionDisplay.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        expansionDisplay.setFont(ThemeManager.getScaledCodeFont(Font.PLAIN, 12));
         expansionDisplay.setFocusable(false); // causes it to be skipped in "tab sequence".
         expansionDisplay.setBackground(leftPanel.getBackground());
         JPanel expansionDisplayBox = new JPanel(new GridLayout(2, 1));
@@ -285,8 +318,8 @@ public class FloatRepresentation extends AbstractToolAndApplication {
 
         // Editable display for decimal version of float value.
         decimalDisplay = new JTextField(defaultDecimal, maxLengthDecimal + 1);
-        decimalDisplay.setFont(decimalDisplayFont);
-        decimalDisplay.setForeground(decimalDisplayColor);
+        decimalDisplay.setFont(getDecimalDisplayFont());
+        decimalDisplay.setForeground(getDecimalDisplayColor());
         decimalDisplay.setHorizontalAlignment(JTextField.RIGHT);
         decimalDisplay.setToolTipText("Decimal floating point value");
         decimalDisplay.setMargin(new Insets(0, 0, 0, 0));
@@ -304,22 +337,27 @@ public class FloatRepresentation extends AbstractToolAndApplication {
         JPanel place3 = new JPanel(rightPanelLayout);
         JPanel place4 = new JPanel(rightPanelLayout);
 
-        JEditorPane hexExplain = new JEditorPane("text/html", expansionFontTag + "&lt;&nbsp;&nbsp;Hexadecimal representation" + "</font>");
+        String explainFontTag = getExpansionFontTag();
+        Color explainForeground = ThemeColors.getTextForeground();
+        JEditorPane hexExplain = new JEditorPane("text/html", explainFontTag + "&lt;&nbsp;&nbsp;Hexadecimal representation" + "</font>");
         hexExplain.setEditable(false);
         hexExplain.setFocusable(false);
-        hexExplain.setForeground(Color.black);
+        hexExplain.setForeground(explainForeground);
         hexExplain.setBackground(place1.getBackground());
-        JEditorPane hexToBinExplain = new JEditorPane("text/html", expansionFontTag + "&lt;&nbsp;&nbsp;Each hex digit represents 4 bits" + "</font>");
+        JEditorPane hexToBinExplain = new JEditorPane("text/html", explainFontTag + "&lt;&nbsp;&nbsp;Each hex digit represents 4 bits" + "</font>");
         hexToBinExplain.setEditable(false);
         hexToBinExplain.setFocusable(false);
+        hexToBinExplain.setForeground(explainForeground);
         hexToBinExplain.setBackground(place2.getBackground());
-        JEditorPane binExplain = new JEditorPane("text/html", expansionFontTag + "&lt;&nbsp;&nbsp;Binary representation" + "</font>");
+        JEditorPane binExplain = new JEditorPane("text/html", explainFontTag + "&lt;&nbsp;&nbsp;Binary representation" + "</font>");
         binExplain.setEditable(false);
         binExplain.setFocusable(false);
+        binExplain.setForeground(explainForeground);
         binExplain.setBackground(place3.getBackground());
-        JEditorPane binToDecExplain = new JEditorPane("text/html", expansionFontTag + "&lt;&nbsp;&nbsp;Binary-to-decimal conversion" + "</font>");
+        JEditorPane binToDecExplain = new JEditorPane("text/html", explainFontTag + "&lt;&nbsp;&nbsp;Binary-to-decimal conversion" + "</font>");
         binToDecExplain.setEditable(false);
         binToDecExplain.setFocusable(false);
+        binToDecExplain.setForeground(explainForeground);
         binToDecExplain.setBackground(place4.getBackground());
         place1.add(hexExplain);
         place2.add(hexToBinExplain);
@@ -533,7 +571,7 @@ public class FloatRepresentation extends AbstractToolAndApplication {
             String stringExponent = Integer.toString(biasedExponent - exponentBias);
             // stringExponent length will range from 1 to 4 (e.g. "0" to "-128") characters.
             // Right-pad with HTML spaces ("&nbsp;") to total length 5 displayed characters.
-            return "<html><head></head><body>" + expansionFontTag
+            return "<html><head></head><body>" + getExpansionFontTag()
                     + "-1<sup>" + binaryString.charAt(0) + "</sup> &nbsp;*&nbsp; 2<sup>"
                     + stringExponent + HTMLspaces.substring(0, (5 - stringExponent.length()) * 6)
                     + "</sup> &nbsp;* &nbsp;"
@@ -777,40 +815,47 @@ public class FloatRepresentation extends AbstractToolAndApplication {
         // underlying JPanel (see first statement).
         public void paintComponent(Graphics g) {
             super.paintComponent(g);
-            g.setColor(Color.red);
-            //FontMetrics fontMetrics = hexDisplay.getGraphics().getFontMetrics();
-            int upperY = 0;
-            int lowerY = 60;
-            int hexColumnWidth = hexDisplay.getWidth() / hexDisplay.getColumns();
-            // assume all 3 binary displays use same geometry, so column width same for all.
-            int binaryColumnWidth = binaryFractionDisplay.getWidth() / binaryFractionDisplay.getColumns();
-            Polygon p;
-            // loop will handle the lower order 5 "nibbles" (hex digits)
-            for (int i = 1; i < 6; i++) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            try {
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                g2.setColor(ThemeColors.getToolAccentRed());
+                //FontMetrics fontMetrics = hexDisplay.getGraphics().getFontMetrics();
+                int upperY = 0;
+                int lowerY = UIScale.scale(60);
+                int hexColumnWidth = hexDisplay.getWidth() / hexDisplay.getColumns();
+                // assume all 3 binary displays use same geometry, so column width same for all.
+                int binaryColumnWidth = binaryFractionDisplay.getWidth() / binaryFractionDisplay.getColumns();
+                Polygon p;
+                // loop will handle the lower order 5 "nibbles" (hex digits)
+                for (int i = 1; i < 6; i++) {
+                    p = new Polygon();
+                    p.addPoint(hexDisplay.getX() + hexColumnWidth * (hexDisplay.getColumns() - i) + hexColumnWidth / 2, upperY);
+                    p.addPoint(binaryFractionDecoratedDisplay.getX() + binaryColumnWidth * (binaryFractionDisplay.getColumns() - ((i * 5) - i)), lowerY);
+                    p.addPoint(binaryFractionDecoratedDisplay.getX() + binaryColumnWidth * (binaryFractionDisplay.getColumns() - (((i * 5) - i) - 4)), lowerY);
+                    g2.fillPolygon(p);
+                }
+                // Nibble 5 straddles binary display of exponent and fraction.
                 p = new Polygon();
-                p.addPoint(hexDisplay.getX() + hexColumnWidth * (hexDisplay.getColumns() - i) + hexColumnWidth / 2, upperY);
-                p.addPoint(binaryFractionDecoratedDisplay.getX() + binaryColumnWidth * (binaryFractionDisplay.getColumns() - ((i * 5) - i)), lowerY);
-                p.addPoint(binaryFractionDecoratedDisplay.getX() + binaryColumnWidth * (binaryFractionDisplay.getColumns() - (((i * 5) - i) - 4)), lowerY);
-                g.fillPolygon(p);
+                p.addPoint(hexDisplay.getX() + hexColumnWidth * (hexDisplay.getColumns() - 6) + hexColumnWidth / 2, upperY);
+                p.addPoint(binaryFractionDecoratedDisplay.getX() + binaryColumnWidth * (binaryFractionDisplay.getColumns() - 20), lowerY);
+                p.addPoint(binaryExponentDecoratedDisplay.getX() + binaryColumnWidth * (binaryExponentDisplay.getColumns() - 1), lowerY);
+                g2.fillPolygon(p);
+                // Nibble 6 maps to binary display of exponent.
+                p = new Polygon();
+                p.addPoint(hexDisplay.getX() + hexColumnWidth * (hexDisplay.getColumns() - 7) + hexColumnWidth / 2, upperY);
+                p.addPoint(binaryExponentDecoratedDisplay.getX() + binaryColumnWidth * (binaryExponentDisplay.getColumns() - 1), lowerY);
+                p.addPoint(binaryExponentDecoratedDisplay.getX() + binaryColumnWidth * (binaryExponentDisplay.getColumns() - 5), lowerY);
+                g2.fillPolygon(p);
+                // Nibble 7 straddles binary display of sign and exponent.
+                p = new Polygon();
+                p.addPoint(hexDisplay.getX() + hexColumnWidth * (hexDisplay.getColumns() - 8) + hexColumnWidth / 2, upperY);
+                p.addPoint(binaryExponentDecoratedDisplay.getX() + binaryColumnWidth * (binaryExponentDisplay.getColumns() - 5), lowerY);
+                p.addPoint(binarySignDecoratedDisplay.getX(), lowerY);
+                g2.fillPolygon(p);
+            } finally {
+                g2.dispose();
             }
-            // Nibble 5 straddles binary display of exponent and fraction.
-            p = new Polygon();
-            p.addPoint(hexDisplay.getX() + hexColumnWidth * (hexDisplay.getColumns() - 6) + hexColumnWidth / 2, upperY);
-            p.addPoint(binaryFractionDecoratedDisplay.getX() + binaryColumnWidth * (binaryFractionDisplay.getColumns() - 20), lowerY);
-            p.addPoint(binaryExponentDecoratedDisplay.getX() + binaryColumnWidth * (binaryExponentDisplay.getColumns() - 1), lowerY);
-            g.fillPolygon(p);
-            // Nibble 6 maps to binary display of exponent.
-            p = new Polygon();
-            p.addPoint(hexDisplay.getX() + hexColumnWidth * (hexDisplay.getColumns() - 7) + hexColumnWidth / 2, upperY);
-            p.addPoint(binaryExponentDecoratedDisplay.getX() + binaryColumnWidth * (binaryExponentDisplay.getColumns() - 1), lowerY);
-            p.addPoint(binaryExponentDecoratedDisplay.getX() + binaryColumnWidth * (binaryExponentDisplay.getColumns() - 5), lowerY);
-            g.fillPolygon(p);
-            // Nibble 7 straddles binary display of sign and exponent.
-            p = new Polygon();
-            p.addPoint(hexDisplay.getX() + hexColumnWidth * (hexDisplay.getColumns() - 8) + hexColumnWidth / 2, upperY);
-            p.addPoint(binaryExponentDecoratedDisplay.getX() + binaryColumnWidth * (binaryExponentDisplay.getColumns() - 5), lowerY);
-            p.addPoint(binarySignDecoratedDisplay.getX(), lowerY);
-            g.fillPolygon(p);
         }
 
     }
@@ -822,64 +867,70 @@ public class FloatRepresentation extends AbstractToolAndApplication {
     //
     class BinaryToDecimalFormulaGraphic extends JPanel {
         final String subtractLabelTrailer = " - 127";
-        final int arrowHeadOffset = 5;
-        final int lowerY = 0;
-        final int upperY = 50;
-        int centerX, exponentCenterX;
-        int subtractLabelWidth, subtractLabelHeight;
-        int centerY = (upperY - lowerY) / 2;
-        int upperYArrowHead = upperY - arrowHeadOffset;
         int currentExponent = Binary.binaryStringToInt(defaultBinaryExponent);
+        String subtractLabel = buildSubtractLabel(currentExponent);
 
         public void paintComponent(Graphics g) {
             super.paintComponent(g);
-            // Arrow down from binary sign field
-            centerX = binarySignDecoratedDisplay.getX() + binarySignDecoratedDisplay.getWidth() / 2;
-            g.drawLine(centerX, lowerY, centerX, upperY);
-            g.drawLine(centerX - arrowHeadOffset, upperYArrowHead, centerX, upperY);
-            g.drawLine(centerX + arrowHeadOffset, upperYArrowHead, centerX, upperY);
-            // Arrow down from binary exponent field
-            centerX = binaryExponentDecoratedDisplay.getX() + binaryExponentDecoratedDisplay.getWidth() / 2;
-            g.drawLine(centerX, lowerY, centerX, upperY);
-            g.drawLine(centerX - arrowHeadOffset, upperYArrowHead, centerX, upperY);
-            g.drawLine(centerX + arrowHeadOffset, upperYArrowHead, centerX, upperY);
-            // Label on exponent arrow.  The two assignments serve to initialize two
-            // instance variables that are used by drawSubtractLabel().  They are
-            // initialized here because they cannot be initialized sooner AND because
-            // the drawSubtractLabel() method will later be called by updateDisplays(),
-            // an outsider which has no other access to that information.  Once set they
-            // do not change so it does no harm that they are "re-initialized" each time
-            // this method is called (which occurs only upon startup and when this portion
-            // of the GUI needs to be repainted).
-            exponentCenterX = centerX;
-            subtractLabelHeight = g.getFontMetrics().getHeight();
-            drawSubtractLabel(g, buildSubtractLabel(currentExponent));
-            // Arrow down from binary fraction field
-            centerX = binaryFractionDecoratedDisplay.getX() + binaryFractionDecoratedDisplay.getWidth() / 2;
-            g.drawLine(centerX, lowerY, centerX, upperY);
-            g.drawLine(centerX - arrowHeadOffset, upperYArrowHead, centerX, upperY);
-            g.drawLine(centerX + arrowHeadOffset, upperYArrowHead, centerX, upperY);
+            Graphics2D g2 = (Graphics2D) g.create();
+            try {
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                g2.setColor(ThemeColors.getTextForeground());
+
+                int arrowHeadOffset = UIScale.scale(5);
+                int lowerY = UIScale.scale(0);
+                int upperY = UIScale.scale(50);
+                int centerY = (upperY - lowerY) / 2;
+                int upperYArrowHead = upperY - arrowHeadOffset;
+
+                // Arrow down from binary sign field
+                int centerX = binarySignDecoratedDisplay.getX() + binarySignDecoratedDisplay.getWidth() / 2;
+                drawDownArrow(g2, centerX, lowerY, upperY, arrowHeadOffset, upperYArrowHead);
+
+                // Arrow down from binary exponent field
+                int exponentCenterX = binaryExponentDecoratedDisplay.getX() + binaryExponentDecoratedDisplay.getWidth() / 2;
+                drawDownArrow(g2, exponentCenterX, lowerY, upperY, arrowHeadOffset, upperYArrowHead);
+
+                // Label on exponent arrow
+                drawSubtractLabel(g2, subtractLabel, exponentCenterX, centerY);
+
+                // Arrow down from binary fraction field
+                centerX = binaryFractionDecoratedDisplay.getX() + binaryFractionDecoratedDisplay.getWidth() / 2;
+                drawDownArrow(g2, centerX, lowerY, upperY, arrowHeadOffset, upperYArrowHead);
+            } finally {
+                g2.dispose();
+            }
+        }
+
+        private void drawDownArrow(Graphics2D g2, int centerX, int lowerY, int upperY,
+                                   int arrowHeadOffset, int upperYArrowHead) {
+            g2.drawLine(centerX, lowerY, centerX, upperY);
+            g2.drawLine(centerX - arrowHeadOffset, upperYArrowHead, centerX, upperY);
+            g2.drawLine(centerX + arrowHeadOffset, upperYArrowHead, centerX, upperY);
         }
 
         // To be used only by "outsiders" to update the display of the exponent and bias.
         public void drawSubtractLabel(int exponent) {
             if (exponent != currentExponent) { // no need to redraw if it hasn't changed...
                 currentExponent = exponent;
-                drawSubtractLabel(getGraphics(), buildSubtractLabel(exponent));
+                subtractLabel = buildSubtractLabel(exponent);
+                repaint();
             }
         }
 
-        // Is called by both drawSubtractLabel() just above and by paintComponent().
-        private void drawSubtractLabel(Graphics g, String label) {
-            // Clear the existing subtract label.  The "+2" overwrites the arrow at initial paint when label width is 0.
-            // Originally used "clearRect()" but changed to "fillRect()" with background color, because when running
-            // as a Tool it would clear with a different color.
-            Color saved = g.getColor();
-            g.setColor(binaryToDecimalFormulaGraphic.getBackground());
-            g.fillRect(exponentCenterX - subtractLabelWidth / 2, centerY - subtractLabelHeight / 2, subtractLabelWidth + 2, subtractLabelHeight);
-            g.setColor(saved);
-            subtractLabelWidth = g.getFontMetrics().stringWidth(label);
-            g.drawString(label, exponentCenterX - subtractLabelWidth / 2, centerY + subtractLabelHeight / 2 - 3); // -3 makes it more visually appealing
+        // Clears behind the label and draws it centered over the exponent arrow.
+        private void drawSubtractLabel(Graphics2D g2, String label, int exponentCenterX, int centerY) {
+            int labelWidth = g2.getFontMetrics().stringWidth(label);
+            int labelHeight = g2.getFontMetrics().getHeight();
+            int pad = UIScale.scale(2);
+            Color saved = g2.getColor();
+            g2.setColor(getBackground());
+            g2.fillRect(exponentCenterX - labelWidth / 2 - pad, centerY - labelHeight / 2,
+                    labelWidth + pad * 2, labelHeight);
+            g2.setColor(saved);
+            g2.drawString(label, exponentCenterX - labelWidth / 2,
+                    centerY + labelHeight / 2 - UIScale.scale(3)); // -3 makes it more visually appealing
         }
 
         // format the label for a given integer exponent value...
@@ -900,7 +951,7 @@ public class FloatRepresentation extends AbstractToolAndApplication {
 
         InstructionsPane(Component parent) {
             super(defaultInstructions);
-            this.setFont(instructionsFont);
+            this.setFont(getInstructionsFont());
             this.setBackground(parent.getBackground());
         }
 

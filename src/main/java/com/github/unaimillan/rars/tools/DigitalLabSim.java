@@ -1,11 +1,13 @@
 package com.github.unaimillan.rars.tools;
 
+import com.formdev.flatlaf.util.UIScale;
 import com.github.unaimillan.rars.Globals;
 import com.github.unaimillan.rars.riscv.hardware.AddressErrorException;
 import com.github.unaimillan.rars.riscv.hardware.InterruptController;
 import com.github.unaimillan.rars.riscv.hardware.Memory;
 import com.github.unaimillan.rars.riscv.hardware.MemoryAccessNotice;
 import com.github.unaimillan.rars.util.Binary;
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
 
 import javax.swing.*;
 import java.awt.*;
@@ -173,7 +175,7 @@ public class DigitalLabSim extends AbstractToolAndApplication {
 
         public SevenSegmentDisplay(char aff) {
             this.aff = aff;
-            this.setPreferredSize(new Dimension(60, 80));
+            this.setPreferredSize(new Dimension(UIScale.scale(60), UIScale.scale(80)));
         }
 
         public void modifyDisplay(char val) {
@@ -245,16 +247,30 @@ public class DigitalLabSim extends AbstractToolAndApplication {
             }
         }
 
-        public void paint(Graphics g) {
-            char c = 'a';
-            while (c <= 'h') {
-                if ((aff & 0x1) == 1)
-                    g.setColor(Color.RED);
-                else
-                    g.setColor(Color.LIGHT_GRAY);
-                SwitchSegment(g, c);
-                aff = (char) (aff >>> 1);
-                c++;
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            try {
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                double scaleX = getWidth() / 60.0;
+                double scaleY = getHeight() / 80.0;
+                if (scaleX > 0 && scaleY > 0) {
+                    g2.scale(scaleX, scaleY);
+                }
+                char localAff = this.aff;
+                char c = 'a';
+                while (c <= 'h') {
+                    if ((localAff & 0x1) == 1)
+                        g2.setColor(ThemeColors.getToolAccentRed());
+                    else
+                        g2.setColor(ThemeColors.getUnlitSegmentColor());
+                    SwitchSegment(g2, c);
+                    localAff = (char) (localAff >>> 1);
+                    c++;
+                }
+            } finally {
+                g2.dispose();
             }
         }
     }
@@ -306,21 +322,29 @@ public class DigitalLabSim extends AbstractToolAndApplication {
             GridLayout layout = new GridLayout(4, 4);
             this.setLayout(layout);
             button = new JButton[16];
+            int inset = UIScale.scale(10);
+            Color defaultBg = UIManager.getColor("Button.background");
             for (i = 0; i < 16; i++) {
                 button[i] = new JButton(Integer.toHexString(i));
-                button[i].setBackground(Color.WHITE);
-                button[i].setMargin(new Insets(10, 10, 10, 10));
+                button[i].setBackground(defaultBg);
+                button[i].setMargin(new Insets(inset, inset, inset, inset));
                 button[i].addMouseListener(new EcouteurClick(i));
                 this.add(button[i]);
             }
         }
 
-        public void resetHexaKeyboard() {
-            int i;
-            KeyBoardValueButtonClick = -1;
-            for (i = 0; i < 16; i++) {
-                button[i].setBackground(Color.WHITE);
+        private void resetButtonAppearance() {
+            Color defaultBg = UIManager.getColor("Button.background");
+            Color defaultFg = UIManager.getColor("Button.foreground");
+            for (int i = 0; i < 16; i++) {
+                button[i].setBackground(defaultBg);
+                button[i].setForeground(defaultFg);
             }
+        }
+
+        public void resetHexaKeyboard() {
+            KeyBoardValueButtonClick = -1;
+            resetButtonAppearance();
         }
 
         public class EcouteurClick implements MouseListener {
@@ -343,15 +367,14 @@ public class DigitalLabSim extends AbstractToolAndApplication {
             }
 
             public void mouseClicked(MouseEvent arg0) {
-                int i;
                 if (KeyBoardValueButtonClick != -1) {//Button already pressed -> now realease
                     KeyBoardValueButtonClick = -1;
                     updateMMIOControlAndData(OUT_ADRESS_HEXA_KEYBOARD, 0);
-                    for (i = 0; i < 16; i++)
-                        button[i].setBackground(Color.WHITE);
+                    resetButtonAppearance();
                 } else { // new button pressed
                     KeyBoardValueButtonClick = buttonValue;
-                    button[KeyBoardValueButtonClick].setBackground(Color.GREEN);
+                    button[KeyBoardValueButtonClick].setBackground(ThemeColors.getToolSuccessBackground());
+                    button[KeyBoardValueButtonClick].setForeground(ThemeColors.getTextForeground());
                     if (KeyboardInterruptOnOff) {
                         InterruptController.registerExternalInterrupt(EXTERNAL_INTERRUPT_HEXA_KEYBOARD);
                     }

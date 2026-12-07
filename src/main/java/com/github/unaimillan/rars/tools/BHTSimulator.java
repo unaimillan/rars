@@ -30,6 +30,7 @@ package com.github.unaimillan.rars.tools;
 import com.github.unaimillan.rars.ProgramStatement;
 import com.github.unaimillan.rars.riscv.hardware.*;
 import com.github.unaimillan.rars.riscv.instructions.Branch;
+import com.github.unaimillan.rars.venus.theme.ThemeColors;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -205,7 +206,8 @@ public class BHTSimulator extends AbstractToolAndApplication implements ActionLi
         m_gui.getTfIndex().setText("" + idx);
 
         // mark the affected BHT row
-        m_gui.getTabBHT().setSelectionBackground(BHTSimGUI.COLOR_PREPREDICTION);
+        m_gui.getTabBHT().setSelectionBackground(BHTSimGUI.getColorPreprediction());
+        m_gui.getTabBHT().setSelectionForeground(ThemeColors.getSelectionForeground());
         m_gui.getTabBHT().addRowSelectionInterval(idx, idx);
 
         // add output to log
@@ -233,7 +235,8 @@ public class BHTSimulator extends AbstractToolAndApplication implements ActionLi
         // check if the prediction is correct
         boolean correctPrediction = m_bhtModel.getPredictionAtIdx(idx) == branchTaken;
 
-        m_gui.getTabBHT().setSelectionBackground(correctPrediction ? BHTSimGUI.COLOR_PREDICTION_CORRECT : BHTSimGUI.COLOR_PREDICTION_INCORRECT);
+        m_gui.getTabBHT().setSelectionBackground(correctPrediction ? BHTSimGUI.getColorPredictionCorrect() : BHTSimGUI.getColorPredictionIncorrect());
+        m_gui.getTabBHT().setSelectionForeground(ThemeColors.getSelectionForeground());
 
         // add some output at the log
         m_gui.getTaLog().append("branch " + (branchTaken ? "taken" : "not taken") + ", prediction was " + (correctPrediction ? "correct" : "incorrect") + "\n\n");
