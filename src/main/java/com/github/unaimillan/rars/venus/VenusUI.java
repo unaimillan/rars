@@ -13,6 +13,7 @@ import com.github.unaimillan.rars.venus.registers.RegistersPane;
 import com.github.unaimillan.rars.venus.registers.RegistersWindow;
 import com.github.unaimillan.rars.venus.run.*;
 import com.github.unaimillan.rars.venus.settings.*;
+import com.github.unaimillan.rars.venus.theme.IconLoader;
 import com.github.unaimillan.rars.venus.theme.RarsTheme;
 import com.github.unaimillan.rars.venus.theme.ThemeManager;
 
@@ -264,13 +265,13 @@ public class VenusUI extends JFrame {
      */
     private void createActionObjects() {
         try {
-            fileNewAction = new GuiAction("New", loadIcon("New22.png"),
+            fileNewAction = new GuiAction("New", IconLoader.loadToolbarIcon("new"),
                     "Create a new file for editing", KeyEvent.VK_N, makeShortcut(KeyEvent.VK_N)) {
                 public void actionPerformed(ActionEvent e) {
                     editor.newFile();
                 }
             };
-            fileOpenAction = new GuiAction("Open ...", loadIcon("Open22.png"),
+            fileOpenAction = new GuiAction("Open ...", IconLoader.loadToolbarIcon("open"),
                     "Open a file for editing", KeyEvent.VK_O, makeShortcut(KeyEvent.VK_O)) {
                 public void actionPerformed(ActionEvent e) {
                     editor.open();
@@ -288,13 +289,13 @@ public class VenusUI extends JFrame {
                     editor.closeAll();
                 }
             };
-            fileSaveAction = new GuiAction("Save", loadIcon("Save22.png"), "Save the current file",
+            fileSaveAction = new GuiAction("Save", IconLoader.loadToolbarIcon("save"), "Save the current file",
                     KeyEvent.VK_S, makeShortcut(KeyEvent.VK_S)) {
                 public void actionPerformed(ActionEvent e) {
                     editor.save();
                 }
             };
-            fileSaveAsAction = new GuiAction("Save as ...", loadIcon("SaveAs22.png"),
+            fileSaveAsAction = new GuiAction("Save as ...", IconLoader.loadToolbarIcon("save_as"),
                     "Save current file with different name", KeyEvent.VK_A, null) {
                 public void actionPerformed(ActionEvent e) {
                     editor.saveAs();
@@ -306,7 +307,7 @@ public class VenusUI extends JFrame {
                     editor.saveAll();
                 }
             };
-            fileDumpMemoryAction = new FileDumpMemoryAction("Dump Memory ...", loadIcon("Dump22.png"),
+            fileDumpMemoryAction = new FileDumpMemoryAction("Dump Memory ...", IconLoader.loadToolbarIcon("dump"),
                     "Dump machine code or data in an available format", KeyEvent.VK_D, makeShortcut(KeyEvent.VK_D),
                     mainUI);
             fileExitAction = new GuiAction("Exit", null, "Exit Rars", KeyEvent.VK_X, null) {
@@ -317,7 +318,7 @@ public class VenusUI extends JFrame {
                 }
             };
 
-            editUndoAction = new GuiAction("Undo", loadIcon("Undo22.png"), "Undo last edit",
+            editUndoAction = new GuiAction("Undo", IconLoader.loadToolbarIcon("undo"), "Undo last edit",
                     KeyEvent.VK_U, makeShortcut(KeyEvent.VK_Z)) {
                 {
                     setEnabled(false);
@@ -331,7 +332,7 @@ public class VenusUI extends JFrame {
                     }
                 }
             };
-            editRedoAction = new GuiAction("Redo", loadIcon("Redo22.png"), "Redo last edit",
+            editRedoAction = new GuiAction("Redo", IconLoader.loadToolbarIcon("redo"), "Redo last edit",
                     KeyEvent.VK_R, makeShortcut(KeyEvent.VK_Y)) {
                 {
                     setEnabled(false);
@@ -345,28 +346,28 @@ public class VenusUI extends JFrame {
                     }
                 }
             };
-            editCutAction = new GuiAction("Cut", loadIcon("Cut22.gif"), "Cut", KeyEvent.VK_C,
+            editCutAction = new GuiAction("Cut", IconLoader.loadToolbarIcon("cut"), "Cut", KeyEvent.VK_C,
                     makeShortcut(KeyEvent.VK_X)) {
                 public void actionPerformed(ActionEvent e) {
                     mainPane.getEditPane().cutText();
                 }
             };
-            editCopyAction = new GuiAction("Copy", loadIcon("Copy22.png"), "Copy", KeyEvent.VK_O,
+            editCopyAction = new GuiAction("Copy", IconLoader.loadToolbarIcon("copy"), "Copy", KeyEvent.VK_O,
                     makeShortcut(KeyEvent.VK_C)) {
                 public void actionPerformed(ActionEvent e) {
                     mainPane.getEditPane().copyText();
                 }
             };
-            editPasteAction = new GuiAction("Paste", loadIcon("Paste22.png"), "Paste", KeyEvent.VK_P,
+            editPasteAction = new GuiAction("Paste", IconLoader.loadToolbarIcon("paste"), "Paste", KeyEvent.VK_P,
                     makeShortcut(KeyEvent.VK_V)) {
                 public void actionPerformed(ActionEvent e) {
                     mainPane.getEditPane().pasteText();
                 }
             };
-            editFindReplaceAction = new EditFindReplaceAction("Find/Replace", loadIcon("Find22.png"),
+            editFindReplaceAction = new EditFindReplaceAction("Find/Replace", IconLoader.loadToolbarIcon("find"),
                     "Find/Replace", KeyEvent.VK_F, makeShortcut(KeyEvent.VK_F), mainUI);
             editSelectAllAction = new GuiAction("Select All",
-                    null, //new ImageIcon(tk.getImage(cs.getResource(Globals.imagesPath+"Find22.png"),
+                    null,
                     "Select All", KeyEvent.VK_A,
                     makeShortcut(KeyEvent.VK_A)) {
                 public void actionPerformed(ActionEvent e) {
@@ -374,30 +375,30 @@ public class VenusUI extends JFrame {
                 }
             };
 
-            runAssembleAction = new RunAssembleAction("Assemble", loadIcon("Assemble22.png"),
+            runAssembleAction = new RunAssembleAction("Assemble", IconLoader.loadToolbarIcon("assemble"),
                     "Assemble the current file and clear breakpoints", KeyEvent.VK_A,
                     KeyStroke.getKeyStroke(KeyEvent.VK_F3, 0), mainUI);
-            runGoAction = new RunGoAction("Go", loadIcon("Play22.png"), "Run the current program",
+            runGoAction = new RunGoAction("Go", IconLoader.loadToolbarIcon("play"), "Run the current program",
                     KeyEvent.VK_G, KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0), mainUI);
-            runStepAction = new RunStepAction("Step", loadIcon("StepForward22.png"),
+            runStepAction = new RunStepAction("Step", IconLoader.loadToolbarIcon("step_forward"),
                     "Run one step at a time", KeyEvent.VK_T, KeyStroke.getKeyStroke(KeyEvent.VK_F7, 0), mainUI);
-            runBackstepAction = new RunBackstepAction("Backstep", loadIcon("StepBack22.png"),
+            runBackstepAction = new RunBackstepAction("Backstep", IconLoader.loadToolbarIcon("step_back"),
                     "Undo the last step", KeyEvent.VK_B, KeyStroke.getKeyStroke(KeyEvent.VK_F8, 0), mainUI);
-            runPauseAction = new GuiAction("Pause", loadIcon("Pause22.png"),
+            runPauseAction = new GuiAction("Pause", IconLoader.loadToolbarIcon("pause"),
                     "Pause the currently running program", KeyEvent.VK_P, KeyStroke.getKeyStroke(KeyEvent.VK_F9, 0)) {
                 public void actionPerformed(ActionEvent e) {
                     Simulator.getInstance().pauseExecution();
                     // RunGoAction's "paused" method will do the cleanup.
                 }
             };
-            runStopAction = new GuiAction("Stop", loadIcon("Stop22.png"),
+            runStopAction = new GuiAction("Stop", IconLoader.loadToolbarIcon("stop"),
                     "Stop the currently running program", KeyEvent.VK_S, KeyStroke.getKeyStroke(KeyEvent.VK_F11, 0)) {
                 public void actionPerformed(ActionEvent e) {
                     Simulator.getInstance().stopExecution();
                     // RunGoAction's "stopped" method will take care of the cleanup.
                 }
             };
-            runResetAction = new RunResetAction("Reset", loadIcon("Reset22.png"), "Reset memory and registers",
+            runResetAction = new RunResetAction("Reset", IconLoader.loadToolbarIcon("reset"), "Reset memory and registers",
                     KeyEvent.VK_R, KeyStroke.getKeyStroke(KeyEvent.VK_F12, 0), mainUI);
             runClearBreakpointsAction = new RunClearBreakpointsAction("Clear all breakpoints", null,
                     "Clears all execution breakpoints set since the last assemble.", KeyEvent.VK_K,
@@ -501,7 +502,7 @@ public class VenusUI extends JFrame {
                     null, null
             );
 
-            helpHelpAction = new HelpHelpAction("Help", loadIcon("Help22.png"),
+            helpHelpAction = new HelpHelpAction("Help", IconLoader.loadToolbarIcon("help"),
                     "Help", KeyEvent.VK_H, KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0), mainUI);
             helpAboutAction = new HelpAboutAction("About ...", null,
                     "Information about Rars", null, null, mainUI);
@@ -534,23 +535,23 @@ public class VenusUI extends JFrame {
         // slight bug: user typing alt-H activates help menu item directly, not help menu
 
         fileNew = new JMenuItem(fileNewAction);
-        fileNew.setIcon(loadIcon("New16.png"));
+        fileNew.setIcon(IconLoader.loadMenuIcon("new"));
         fileOpen = new JMenuItem(fileOpenAction);
-        fileOpen.setIcon(loadIcon("Open16.png"));
+        fileOpen.setIcon(IconLoader.loadMenuIcon("open"));
         fileClose = new JMenuItem(fileCloseAction);
-        fileClose.setIcon(loadIcon("MyBlank16.gif"));
+        fileClose.setIcon(null);
         fileCloseAll = new JMenuItem(fileCloseAllAction);
-        fileCloseAll.setIcon(loadIcon("MyBlank16.gif"));
+        fileCloseAll.setIcon(null);
         fileSave = new JMenuItem(fileSaveAction);
-        fileSave.setIcon(loadIcon("Save16.png"));
+        fileSave.setIcon(IconLoader.loadMenuIcon("save"));
         fileSaveAs = new JMenuItem(fileSaveAsAction);
-        fileSaveAs.setIcon(loadIcon("SaveAs16.png"));
+        fileSaveAs.setIcon(IconLoader.loadMenuIcon("save_as"));
         fileSaveAll = new JMenuItem(fileSaveAllAction);
-        fileSaveAll.setIcon(loadIcon("MyBlank16.gif"));
+        fileSaveAll.setIcon(null);
         fileDumpMemory = new JMenuItem(fileDumpMemoryAction);
-        fileDumpMemory.setIcon(loadIcon("Dump16.png"));
+        fileDumpMemory.setIcon(IconLoader.loadMenuIcon("dump"));
         fileExit = new JMenuItem(fileExitAction);
-        fileExit.setIcon(loadIcon("MyBlank16.gif"));
+        fileExit.setIcon(null);
         file.add(fileNew);
         file.add(fileOpen);
         file.add(fileClose);
@@ -568,19 +569,19 @@ public class VenusUI extends JFrame {
         }
 
         editUndo = new JMenuItem(editUndoAction);
-        editUndo.setIcon(loadIcon("Undo16.png"));//"Undo16.gif"));
+        editUndo.setIcon(IconLoader.loadMenuIcon("undo"));
         editRedo = new JMenuItem(editRedoAction);
-        editRedo.setIcon(loadIcon("Redo16.png"));//"Redo16.gif"));
+        editRedo.setIcon(IconLoader.loadMenuIcon("redo"));
         editCut = new JMenuItem(editCutAction);
-        editCut.setIcon(loadIcon("Cut16.gif"));
+        editCut.setIcon(IconLoader.loadMenuIcon("cut"));
         editCopy = new JMenuItem(editCopyAction);
-        editCopy.setIcon(loadIcon("Copy16.png"));//"Copy16.gif"));
+        editCopy.setIcon(IconLoader.loadMenuIcon("copy"));
         editPaste = new JMenuItem(editPasteAction);
-        editPaste.setIcon(loadIcon("Paste16.png"));//"Paste16.gif"));
+        editPaste.setIcon(IconLoader.loadMenuIcon("paste"));
         editFindReplace = new JMenuItem(editFindReplaceAction);
-        editFindReplace.setIcon(loadIcon("Find16.png"));//"Paste16.gif"));
+        editFindReplace.setIcon(IconLoader.loadMenuIcon("find"));
         editSelectAll = new JMenuItem(editSelectAllAction);
-        editSelectAll.setIcon(loadIcon("MyBlank16.gif"));
+        editSelectAll.setIcon(null);
         edit.add(editUndo);
         edit.add(editRedo);
         edit.addSeparator();
@@ -592,23 +593,23 @@ public class VenusUI extends JFrame {
         edit.add(editSelectAll);
 
         runAssemble = new JMenuItem(runAssembleAction);
-        runAssemble.setIcon(loadIcon("Assemble16.png"));//"MyAssemble16.gif"));
+        runAssemble.setIcon(IconLoader.loadMenuIcon("assemble"));
         runGo = new JMenuItem(runGoAction);
-        runGo.setIcon(loadIcon("Play16.png"));//"Play16.gif"));
+        runGo.setIcon(IconLoader.loadMenuIcon("play"));
         runStep = new JMenuItem(runStepAction);
-        runStep.setIcon(loadIcon("StepForward16.png"));//"MyStepForward16.gif"));
+        runStep.setIcon(IconLoader.loadMenuIcon("step_forward"));
         runBackstep = new JMenuItem(runBackstepAction);
-        runBackstep.setIcon(loadIcon("StepBack16.png"));//"MyStepBack16.gif"));
+        runBackstep.setIcon(IconLoader.loadMenuIcon("step_back"));
         runReset = new JMenuItem(runResetAction);
-        runReset.setIcon(loadIcon("Reset16.png"));//"MyReset16.gif"));
+        runReset.setIcon(IconLoader.loadMenuIcon("reset"));
         runStop = new JMenuItem(runStopAction);
-        runStop.setIcon(loadIcon("Stop16.png"));//"Stop16.gif"));
+        runStop.setIcon(IconLoader.loadMenuIcon("stop"));
         runPause = new JMenuItem(runPauseAction);
-        runPause.setIcon(loadIcon("Pause16.png"));//"Pause16.gif"));
+        runPause.setIcon(IconLoader.loadMenuIcon("pause"));
         runClearBreakpoints = new JMenuItem(runClearBreakpointsAction);
-        runClearBreakpoints.setIcon(loadIcon("MyBlank16.gif"));
+        runClearBreakpoints.setIcon(null);
         runToggleBreakpoints = new JMenuItem(runToggleBreakpointsAction);
-        runToggleBreakpoints.setIcon(loadIcon("MyBlank16.gif"));
+        runToggleBreakpoints.setIcon(null);
 
         run.add(runAssemble);
         run.add(runGo);
@@ -683,9 +684,9 @@ public class VenusUI extends JFrame {
         settings.add(settingsMemoryConfiguration);
 
         helpHelp = new JMenuItem(helpHelpAction);
-        helpHelp.setIcon(loadIcon("Help16.png"));//"Help16.gif"));
+        helpHelp.setIcon(IconLoader.loadMenuIcon("help"));
         helpAbout = new JMenuItem(helpAboutAction);
-        helpAbout.setIcon(loadIcon("MyBlank16.gif"));
+        helpAbout.setIcon(null);
         help.add(helpHelp);
         if (!(SystemInfo.isMacOS && FlatDesktop.isSupported(FlatDesktop.Action.APP_ABOUT))) {
             help.addSeparator();
@@ -1252,10 +1253,6 @@ public class VenusUI extends JFrame {
                 }
             });
         }
-    }
-
-    private ImageIcon loadIcon(String name) {
-        return new ImageIcon(Toolkit.getDefaultToolkit().getImage(this.getClass().getResource(Globals.imagesPath + name)));
     }
 
     private KeyStroke makeShortcut(int key) {

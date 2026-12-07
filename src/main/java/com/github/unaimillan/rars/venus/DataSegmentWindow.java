@@ -7,6 +7,7 @@ import com.github.unaimillan.rars.simulator.Simulator;
 import com.github.unaimillan.rars.simulator.SimulatorNotice;
 import com.github.unaimillan.rars.util.Binary;
 import com.github.unaimillan.rars.venus.run.RunSpeedPanel;
+import com.github.unaimillan.rars.venus.theme.IconLoader;
 import com.github.unaimillan.rars.venus.util.RepeatButton;
 
 import javax.swing.*;
@@ -121,11 +122,9 @@ public class DataSegmentWindow extends JInternalFrame implements Observer {
         contentPane = this.getContentPane();
         tablePanel = new JPanel(new GridLayout(1, 2, 10, 0));
         JPanel features = new JPanel();
-        Toolkit tk = Toolkit.getDefaultToolkit();
-        Class cs = this.getClass();
         try {
-            prevButton = new PrevButton(new ImageIcon(tk.getImage(cs.getResource(Globals.imagesPath + "Previous22.png"))));//"Back16.gif"))));//"Down16.gif"))));
-            nextButton = new NextButton(new ImageIcon(tk.getImage(cs.getResource(Globals.imagesPath + "Next22.png"))));//"Forward16.gif")))); //"Up16.gif"))));
+            prevButton = new PrevButton(IconLoader.loadToolbarIcon("previous"));
+            nextButton = new NextButton(IconLoader.loadToolbarIcon("next"));
             //  This group of buttons was replaced by a combo box.  Keep the JButton objects for their action listeners.
             dataButton = new JButton();//".data");
             stakButton = new JButton();//"$sp");

@@ -1,6 +1,7 @@
 package com.github.unaimillan.rars.venus;
 
 import com.github.unaimillan.rars.Globals;
+import com.github.unaimillan.rars.venus.theme.IconLoader;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -56,6 +57,6 @@ public class HelpAboutAction extends GuiAction {
                         "  *  Icon-King (www.icon-king.com) Nuvola 1.0.",
                 "About Rars",
                 JOptionPane.INFORMATION_MESSAGE,
-                new ImageIcon("images/RISC-V.png"));
+                IconLoader.loadAppIcon());
     }
 }
