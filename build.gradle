@@ -14,35 +14,32 @@ repositories {
 dependencies {
     implementation 'com.github.rars-reborn:JSoftFloat:0.2.1'
 
-	testImplementation platform('org.junit:junit-bom:5.10.1')
-	testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation platform('org.junit:junit-bom:5.10.1')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-mainClassName = 'com.github.unaimillan.rars.Launch'
-
 application {
-    mainClass = "$mainClassName"
+    mainClass = 'com.github.unaimillan.rars.Launch'
 }
 
 test {
     useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
 }
 
 java {
     toolchain {
-        // TODO: Check and verify JRE compatibility
-//        languageVersion = JavaLanguageVersion.of(8)
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 
 jar {
     manifest {
         attributes(
-                'Main-Class': "$mainClassName",
+                'Main-Class': 'com.github.unaimillan.rars.Launch',
         )
     }
-}
-
-shadowJar {
-
 }

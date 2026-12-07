@@ -20,13 +20,14 @@ Documentation for supported [instructions](https://github.com/TheThirdOne/rars/w
 
 ## Download
 
-RARS is distributed as an executable jar. You will need at least Java 8 to run it. 
+RARS is distributed as an executable jar. You will need at least Java 17 to run it. 
 
 The latest stable release can be found [here](https://github.com/TheThirdOne/rars/releases/latest), a release with the latest developments can be found on the [continuous release](https://github.com/TheThirdOne/rars/releases/tag/continuous), and the [releases page](https://github.com/TheThirdOne/rars/releases) contains all previous stable releases with patch notes.
 
-Alternatively, if you wish to make your own jar and/or modify the code, you
-should clone the repo with `git clone https://github.com/TheThirdOne/rars --recursive`.
-Running the script `./build-jar.sh` on a Unix system will build `rars.jar`.
+Alternatively, if you wish to build from source and/or modify the code, use the Gradle wrapper:
+- `./gradlew run` to launch RARS directly
+- `./gradlew shadowJar` to build the executable fat JAR in `build/libs/`
+- `./gradlew test` to run the test suite
 
 ## Screenshot
 

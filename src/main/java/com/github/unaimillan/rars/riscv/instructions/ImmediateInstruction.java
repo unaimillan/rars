@@ -53,8 +53,9 @@ public abstract class ImmediateInstruction extends BasicInstruction {
     public void simulate(ProgramStatement statement) {
         int[] operands = statement.getOperands();
         if (InstructionSet.rv64) {
+            // Shift in 32-bit int before widening to long so bit 11 sign-extends
             RegisterFile.updateRegister(operands[0], compute(RegisterFile.getValueLong(operands[1]),
-                    ((long) operands[2] << 20) >> 20)); // make sure the immediate is sign-extended
+                    (operands[2] << 20) >> 20)); // make sure the immediate is sign-extended
         } else {
             RegisterFile.updateRegister(operands[0], computeW(RegisterFile.getValue(operands[1]),
                     (operands[2] << 20) >> 20)); // make sure the immediate is sign-extended

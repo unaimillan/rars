@@ -208,10 +208,10 @@ public class TimerTool extends AbstractToolAndApplication {
 
                 // Check what word was changed, then update the corrisponding information
                 if (address == TIME_CMP_ADDRESS) {
-                    this.value = ((this.value >> 32) << 32) + value;
+                    this.value = (this.value & 0xFFFFFFFF_00000000L) | (value & 0xFFFFFFFFL);
                     postInterrupt = true; // timecmp was writen to
                 } else if (address == TIME_CMP_ADDRESS + 4) {
-                    this.value = (this.value & 0xFFFFFFFF) + (((long) value) << 32);
+                    this.value = (this.value & 0xFFFFFFFFL) | (((long) value) << 32);
                     postInterrupt = true; // timecmp was writen to
                 }
             }
