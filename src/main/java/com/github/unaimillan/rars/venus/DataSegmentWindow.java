@@ -829,7 +829,8 @@ public class DataSegmentWindow extends JInternalFrame implements Observer {
             //*.setEnabled(settings.getBooleanSetting(Settings.SELF_MODIFYING_CODE_ENABLED));
 
             updateRowHeight();
-        } else if (obj instanceof MemoryAccessNotice access) {            // NOTE: observable != Memory.getInstance() because Memory class delegates notification duty.
+        } else if (obj instanceof MemoryAccessNotice) {            // NOTE: observable != Memory.getInstance() because Memory class delegates notification duty.
+            MemoryAccessNotice access = (MemoryAccessNotice) obj;
             if (access.getAccessType() == AccessNotice.WRITE) {
                 int address = access.getAddress();
                 // Use the same highlighting technique as for Text Segment -- see

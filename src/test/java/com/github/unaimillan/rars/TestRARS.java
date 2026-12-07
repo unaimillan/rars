@@ -184,7 +184,8 @@ public class TestRARS {
 
         ArrayList<Instruction> insts = Globals.instructionSet.getInstructionList();
         for (Instruction inst : insts) {
-            if (inst instanceof BasicInstruction binst) {
+            if (inst instanceof BasicInstruction) {
+                BasicInstruction binst = (BasicInstruction) inst;
                 if (binst.getInstructionFormat() == BasicInstructionFormat.B_FORMAT ||
                         binst.getInstructionFormat() == BasicInstructionFormat.J_FORMAT)
                     continue;

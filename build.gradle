@@ -1,6 +1,7 @@
 plugins {
     id 'application'
     id 'com.github.johnrengelman.shadow' version '8.1.1'
+    id 'ru.vyarus.animalsniffer' version '2.0.1'
 }
 
 group = 'com.github.unaimillan'
@@ -13,6 +14,7 @@ repositories {
 
 dependencies {
     implementation 'com.github.rars-reborn:JSoftFloat:0.2.1'
+    signature 'org.codehaus.mojo.signature:java18:1.0@signature'
 
     testImplementation platform('org.junit:junit-bom:5.10.1')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -36,10 +38,60 @@ java {
     }
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.release.set(8)
+}
+
 jar {
     manifest {
         attributes(
                 'Main-Class': 'com.github.unaimillan.rars.Launch',
         )
+    }
+}
+
+def java8Launcher = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(8)
+}
+
+tasks.register('e2eShadowJarJava8') {
+    description = 'Runs end-to-end CLI checks against the shadow JAR on a Java 8 runtime.'
+    group = 'verification'
+    dependsOn tasks.named('shadowJar')
+
+    doLast {
+        def launcher = java8Launcher.get()
+        def javaExe = launcher.executablePath.asFile.absolutePath
+        def fatJar = tasks.named('shadowJar').get().archiveFile.get().asFile.absolutePath
+        logger.lifecycle("Running shadowJar E2E on Java ${launcher.metadata.jvmVersion} (${javaExe})")
+
+        def checks = [
+                [name: 'CLI help', args: ['h'], expectedExit: 0],
+                [name: 'RV32 fadd.s', args: ['nc', 'sm', file('src/test/resources/riscv32/fadd.s').absolutePath], expectedExit: 42],
+                [name: 'RV64 addi.S', args: ['nc', 'sm', 'rv64', file('src/test/resources/riscv64/addi.S').absolutePath], expectedExit: 42],
+        ]
+
+        checks.each { check ->
+            def result = exec {
+                ignoreExitValue = true
+                commandLine([javaExe, '-jar', fatJar] + check.args)
+            }
+            if (result.exitValue != check.expectedExit) {
+                throw new GradleException("shadowJar E2E '${check.name}' failed: expected exit ${check.expectedExit}, got ${result.exitValue}")
+            }
+        }
+    }
+}
+
+tasks.register('testJava8', Test) {
+    description = 'Runs the test suite and shadow JAR E2E checks on a Java 8 runtime (pre-release check).'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    javaLauncher = java8Launcher
+    dependsOn tasks.named('e2eShadowJarJava8')
+    testLogging {
+        events 'passed', 'skipped', 'failed'
     }
 }

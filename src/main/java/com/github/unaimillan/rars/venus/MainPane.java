@@ -64,7 +64,7 @@ public class MainPane extends JTabbedPane {
         this.mainUI = appFrame;
 
         this.setTabPlacement(JTabbedPane.TOP); //LEFT);
-        if (this.getUI() instanceof BasicTabbedPaneUI ui) {
+        if (this.getUI() instanceof BasicTabbedPaneUI) {
         }
         editTabbedPane = new EditTabbedPane(appFrame, editor, this);
         executeTab = new ExecutePane(appFrame, regs, cop1Regs, cop0Regs);

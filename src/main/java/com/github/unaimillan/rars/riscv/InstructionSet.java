@@ -111,7 +111,8 @@ public class InstructionSet {
         HashMap<Integer, HashMap<Integer, BasicInstruction>> maskMap = new HashMap<>();
         ArrayList<MatchMap> matchMaps = new ArrayList<>();
         for (Instruction inst : instructionList) {
-            if (inst instanceof BasicInstruction basic) {
+            if (inst instanceof BasicInstruction) {
+                BasicInstruction basic = (BasicInstruction) inst;
                 Integer mask = basic.getOpcodeMask();
                 Integer match = basic.getOpcodeMatch();
                 HashMap<Integer, BasicInstruction> matchMap = maskMap.get(mask);

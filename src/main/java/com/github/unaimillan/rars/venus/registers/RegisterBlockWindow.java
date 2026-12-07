@@ -203,7 +203,8 @@ public abstract class RegisterBlockWindow extends JPanel implements Observer {
             }
         } else if (observable == settings) {
             updateRowHeight();
-        } else if (obj instanceof RegisterAccessNotice access) {
+        } else if (obj instanceof RegisterAccessNotice) {
+            RegisterAccessNotice access = (RegisterAccessNotice) obj;
             // NOTE: each register is a separate Observable
             if (access.getAccessType() == AccessNotice.WRITE) {
                 // Uses the same highlighting technique as for Text Segment -- see
